@@ -25,7 +25,7 @@ var ANS={},I=0,POOL=null,root=$('#quiz');
 
 function prog(){return'<div class="prog" aria-hidden="true"><i style="width:'+Math.round(I/STEPS.length*100)+'%"></i></div><div class="sans stp">Step '+(I+1)+' of '+STEPS.length+'</div>'}
 function ask(){var s=STEPS[I];
- load();root.innerHTML='<div class="peek" id="peek"></div>'+prog()+'<h2>'+s.q+'</h2><p class="sub">'+s.s+'</p><div class="opts">'+s.o.map(function(o){return'<button class="opt-b'+(ANS[s.k]===o[0]?' on':'')+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>'}).join('')+'</div>'+(I>0?'<button class="back" id="back">&larr; Back</button>':'');
+ load();root.innerHTML='<div class="peek" id="peek"></div>'+prog()+'<h2>'+s.q+'</h2><p class="sub">'+s.s+'</p><div class="opts">'+s.o.map(function(o){return'<button class="opt-b'+(ANS[s.k]===o[0]?' on':'')+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>'}).join('')+'</div>'+(s.k==='size'?'<details class="hh"><summary>Not sure of her size? Use her height</summary><p class="sans">Our sizes follow height. Measure her standing, then tap the closest range. If she is between two, choose the bigger one.</p><div class="opts">'+[['6-12','Up to 33 in (85 cm)'],['12-18','34 to 37 in (86-95 cm)'],['2-3','38 to 41 in (96-105 cm)'],['3-6','42 to 45 in (106-115 cm)']].map(function(o){return'<button class="opt-b" data-v="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</div></details>':'')+(I>0?'<button class="back" id="back">&larr; Back</button>':'');
  peek();
  root.querySelectorAll('.opt-b').forEach(function(b){b.addEventListener('click',function(){ANS[s.k]=b.dataset.v;ev('QuizStep',{step:s.k,value:b.dataset.v});if(I===0&&!root.dataset.started){root.dataset.started=1;ev('QuizStart',{})}
   if(I<STEPS.length-1){I++;ask();window.scrollTo({top:0,behavior:'smooth'})}else results()})});
