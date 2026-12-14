@@ -196,3 +196,8 @@ body.qz .bar,body.qz header.top{display:none}
 .av{overflow:visible;background:#fff}.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .chead::before{content:"";background:url(../assets/manu.jpg) center/cover no-repeat!important;color:transparent!important}
 .chead b em{display:none}
+#rvtop{background:#fff;border-bottom:1px solid #eee7e1;padding:7px 12px;font:13px/1.35 Inter,system-ui,sans-serif;color:#203449;text-align:center;transition:opacity .25s;min-height:36px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}
+#rvtop .st{color:#c9a45c;letter-spacing:1px}#rvtop small{color:#7a6c60;font-size:11.5px}
+.hv{flex:0 0 92px}.hv video{width:92px;height:132px;border-radius:12px}
+body.kb .hero{display:none}
+@media(max-width:700px){body.qz{overflow:hidden;height:100dvh}body.qz .trust,body.qz .revs,body.qz .tr3{display:none}.chatwrap{height:calc(100dvh - 33px - 38px)}}

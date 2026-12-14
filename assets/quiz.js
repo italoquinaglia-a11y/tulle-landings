@@ -23,7 +23,7 @@ var STEPS=[
 var KW={tulle:/tulle|princess|ball|puffy|fluffy|tutu|gauze|mesh|sparkle|sequin/i,lace:/lace|vintage|classic|elegant|satin|pearl|embroider/i,floral:/flower|floral|bow|rose|butterfly|ruffle|petal/i};
 var ANS={},I=0,POOL=null,busy=false,chat=$('#chat'),opts=$('#opts'),form=$('#cform'),inp=$('#cin');
 
-function scroll(){var l=chat.lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'end'})}
+function scroll(){var go=function(){chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'})};requestAnimationFrame(go);setTimeout(go,300);setTimeout(go,900)}
 var AV='<span class="av"><img src="../assets/manu.jpg" alt=""></span>';
 function setStatus(t){var e=$('#cstat');if(e)e.textContent=t;var e2=$('#cstat');if(e2)e2.className=/typing/.test(t)?'on':''}
 function bot(html,cls){return new Promise(function(res){var plain=html.replace(/<[^>]+>/g,'');var d=cls==='wide'?350:Math.min(500+plain.length*16,1900);
@@ -35,7 +35,7 @@ function heroShow(){load();return POOL.party.then(function(l){if(!l)return;var c
 function heroHide(){}
 function goBack(){if(busy||I<=0||chat.dataset.done)return;I--;ask()}
 function me(txt){var m=document.createElement('div');m.className='msg me';m.textContent=txt;chat.appendChild(m);scroll()}
-function chips(list){opts.innerHTML=list.map(function(o){return'<button class="qr" data-v="'+esc(o[0])+'">'+esc(o[1])+'</button>'}).join('');opts.dataset.on=1}
+function chips(list){opts.innerHTML=list.map(function(o){return'<button class="qr" data-v="'+esc(o[0])+'">'+esc(o[1])+'</button>'}).join('');opts.dataset.on=1;scroll()}
 function clearChips(){opts.innerHTML='';opts.dataset.on=''}
 
 function prog(){var f=$('#pbar i'),t=$('#pnum'),bk=$('#back');if(f)f.style.width=(Math.min(I,5)/5*100)+'%';if(t)t.textContent=I<5?(I+1)+' of 5':'Done';if(bk)bk.style.visibility=(I>0&&!chat.dataset.done)?'visible':'hidden'}
@@ -100,5 +100,9 @@ function results(){ev('QuizComplete',ANS);clearChips();busy=true;chat.dataset.do
    scroll();return bot(esc(etaText()))}).then(function(){return bot('Moms say: &ldquo;The dress fits perfectly! It suits my baby\'s fairy theme first birthday party!&rdquo; <small class="rvn">Myla V. &middot; Verified purchase</small>')}).then(function(){return bot('Not sure about the size? Open any dress for the size guide. Not the right fit? Contact us within 30 days of delivery to discuss your refund or exchange options. You can also ask me about sizes, delivery or returns.')}).then(done)}).catch(function(){bot('Sorry, something went wrong. <a href="'+SHOP+'/collections/dress-baby-0-24-months?'+track()+'">See the full collection</a>.').then(done)})}
 function done(){busy=false;chips([['__more','See more dresses'],['__reset','Start over']]);scroll()}
 function reset(){ANS={};I=0;chat.innerHTML='';chat.dataset.hi='';chat.dataset.done='';chat.dataset.st='';ask()}
+var RV=[['It was Perfect! My daughter and I are both obsessed with the dress.','Diana R.'],['The dress fits perfectly! It suits my baby\'s fairy theme first birthday party!','Myla V.'],['Excellent experience with customer service and beautiful dresses purchased.','Tolu T.'],['Fast delivery and beautiful combo. Quality is good and colours are like on the pictures.','Marie M.'],['Absolutely Fantastic in Quality and Appearance.','Victoria S.']],ri=0,rt=$('#rvtop');
+function showRv(){if(!rt)return;var r=RV[ri%RV.length];rt.style.opacity=0;setTimeout(function(){rt.innerHTML='<span class="st">&#9733;&#9733;&#9733;&#9733;&#9733;</span> &ldquo;'+esc(r[0])+'&rdquo; <small>'+esc(r[1])+' &middot; Verified purchase</small>';rt.style.opacity=1;ri++},250)}
+showRv();setInterval(showRv,4500);
+inp.addEventListener('focus',function(){document.body.classList.add('kb')});inp.addEventListener('blur',function(){setTimeout(function(){document.body.classList.remove('kb')},150)});
 var bk=$('#back');if(bk)bk.addEventListener('click',goBack);load();ask();
 })();
