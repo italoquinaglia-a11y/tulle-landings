@@ -193,3 +193,6 @@ body.qz .bar,body.qz header.top{display:none}
 .hero{flex:0 0 auto;background:#fff;border-bottom:1px solid #eee7e1;padding:8px 10px}
 .hv{flex:0 0 72px}.hv video{width:72px;height:104px;border-radius:10px}
 .hrow{gap:8px}
+.av{overflow:visible;background:#fff}.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.chead::before{content:"";background:url(../assets/manu.jpg) center/cover no-repeat!important;color:transparent!important}
+.chead b em{display:none}
