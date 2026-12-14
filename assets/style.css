@@ -201,3 +201,4 @@ body.qz .bar,body.qz header.top{display:none}
 .hv{flex:0 0 92px}.hv video{width:92px;height:132px;border-radius:12px}
 body.kb .hero{display:none}
 @media(max-width:700px){body.qz{overflow:hidden;height:100dvh}body.qz .trust,body.qz .revs,body.qz .tr3{display:none}.chatwrap{height:calc(100dvh - 33px - 38px)}}
+@media(max-width:700px){body.qz{display:flex;flex-direction:column;height:100dvh;overflow:hidden}body.qz .chatwrap{flex:1 1 auto;min-height:0;height:auto}#rvtop{flex:0 0 auto;padding:5px 10px;min-height:0}#rvtop small{display:block;width:100%}}
