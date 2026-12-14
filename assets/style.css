@@ -258,7 +258,7 @@ body.qz[dir=rtl] #rvtop.geo span,html[dir=rtl] #rvtop.geo span{letter-spacing:.0
 body.qz{background:#FAF8F4;font-family:'Red Hat Text','DM Sans',system-ui,sans-serif;color:#203449}
 body.qz .chatwrap{background:#FAF8F4}
 body.qz .chead{height:52px!important;padding:0 14px!important;background:#FFFEFC;border-bottom:1px solid #E8DCC5;display:flex;align-items:center;justify-content:center;position:relative;gap:0}
-body.qz .chead img{display:block!important;height:24px!important;margin:0!important;order:0}
+body.qz .chead img{display:block!important;height:34px!important;width:auto;margin:0!important;order:0}
 body.qz .chead div,body.qz .chead #pnum{display:none!important}
 body.qz .chead #back{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;font-size:20px;color:#203449;background:none;border:0}
 body.qz #pbar{height:2px;background:#EDE8E0}body.qz #pbar i{background:#C9A45C}
