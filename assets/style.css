@@ -115,3 +115,8 @@ img{max-width:100%}.single>*,.gal>*{min-width:0}#desc{overflow-x:auto}#desc tabl
 .qr{font:600 15px system-ui,sans-serif;padding:11px 16px;border:1.5px solid #203449;border-radius:24px;background:#fff;color:#203449;cursor:pointer}.qr:hover{background:#203449;color:#fff}
 .cform{display:flex;gap:8px;padding:10px 12px;background:#fff}.cform input{flex:1;font:16px system-ui,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:24px;outline:0}.cform input:focus{border-color:#203449}.cform button{border:0;background:#203449;color:#fff;width:44px;border-radius:50%;font-size:16px;cursor:pointer}
 .chat .res{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.chat .res .card{min-width:230px;max-width:230px;scroll-snap-align:start}
+
+.topproof{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;background:#203449;color:#fff;font:600 12.5px system-ui,sans-serif;padding:8px 12px}.topproof b{color:#c9a45c}.topproof span::before{content:"\00b7";margin-right:14px;opacity:.6}
+.row{display:flex;gap:8px;align-items:flex-end;max-width:92%}.row.wide{max-width:100%;width:100%}.row .msg{max-width:100%}
+.av{flex:0 0 30px;height:30px;border-radius:50%;background:#203449;color:#c9a45c;font:700 12px system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
+#cstat.on{color:#203449;font-weight:600}.rvn{display:block;margin-top:6px;color:#7a6c60;font-size:12px}

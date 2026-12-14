@@ -24,15 +24,19 @@ var KW={tulle:/tulle|princess|ball|puffy|fluffy|tutu|gauze|mesh|sparkle|sequin/i
 var ANS={},I=0,POOL=null,busy=false,chat=$('#chat'),opts=$('#opts'),form=$('#cform'),inp=$('#cin');
 
 function scroll(){var l=chat.lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'end'})}
-function bot(html,cls){return new Promise(function(res){var t=document.createElement('div');t.className='msg bot typing';t.innerHTML='<i></i><i></i><i></i>';chat.appendChild(t);scroll();setTimeout(function(){t.className='msg bot'+(cls?' '+cls:'');t.innerHTML=html;scroll();res(t)},cls==='wide'?300:650)})}
+var AV='<span class="av">TL</span>';
+function setStatus(t){var e=$('#cstat');if(e)e.textContent=t;var e2=$('#cstat');if(e2)e2.className=t==='typing...'?'on':''}
+function bot(html,cls){return new Promise(function(res){var plain=html.replace(/<[^>]+>/g,'');var d=cls==='wide'?350:Math.min(500+plain.length*16,1900);
+ var row=document.createElement('div');row.className='row';row.innerHTML=(cls==='wide'?'':AV)+'<div class="msg bot typing"><i></i><i></i><i></i></div>';chat.appendChild(row);setStatus('typing...');scroll();
+ setTimeout(function(){var m=row.querySelector('.msg');m.className='msg bot'+(cls?' '+cls:'');m.innerHTML=html;if(cls==='wide')row.className='row wide';setStatus('Virtual assistant');scroll();res(m)},d)})}
 function me(txt){var m=document.createElement('div');m.className='msg me';m.textContent=txt;chat.appendChild(m);scroll()}
 function chips(list){opts.innerHTML=list.map(function(o){return'<button class="qr" data-v="'+esc(o[0])+'">'+esc(o[1])+'</button>'}).join('');opts.dataset.on=1}
 function clearChips(){opts.innerHTML='';opts.dataset.on=''}
 
 function ask(){var s=STEPS[I];busy=true;clearChips();bot(esc(s.q)).then(function(){chips(s.o);busy=false;inp.focus&&0})}
 function answer(v,label){if(busy)return;var s=STEPS[I];ANS[s.k]=v;me(label);ev('QuizStep',{step:s.k,value:v});if(!chat.dataset.st){chat.dataset.st=1;ev('QuizStart',{})}
- var ack={occ:'Great choice.',when:'Got it.',size:'Perfect.',style:'Lovely taste.'}[s.k];
- if(I<STEPS.length-1){I++;clearChips();busy=true;bot(ack?esc(ack):'Ok.').then(function(){ask()})}else results()}
+ var ack={occ:'Great choice.',when:'Got it, thank you.',size:'Perfect.',style:'Lovely taste.'}[s.k];
+ if(I<STEPS.length-1){I++;clearChips();busy=true;bot(ack?esc(ack):'Ok.').then(function(){return s.k==='when'?bot('Moms say: &ldquo;The dress fits perfectly! It suits my baby\'s fairy theme first birthday party!&rdquo; <small class="rvn">Myla V. &middot; Verified purchase</small>'):null}).then(function(){ask()})}else results()}
 opts.addEventListener('click',function(e){var b=e.target.closest('.qr');if(!b)return;if(b.dataset.v==='__reset'){reset();return}if(b.dataset.v==='__more'){location.href='../party/'+location.search;return}answer(b.dataset.v,b.textContent)});
 
 /* typed text */
