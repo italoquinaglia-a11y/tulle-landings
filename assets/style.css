@@ -255,7 +255,7 @@ body.qz[dir=rtl] #rvtop.geo span,html[dir=rtl] #rvtop.geo span{letter-spacing:.0
 .chead{height:46px!important;padding:0 14px!important}
 
 /* v34 premium (revisado pelo GPT 14/12): marfim, azul marinho, dourado so em detalhes; Cormorant + DM Sans */
-body.qz{background:#FAF8F4;font-family:'DM Sans',system-ui,sans-serif;color:#203449}
+body.qz{background:#FAF8F4;font-family:'Red Hat Text','DM Sans',system-ui,sans-serif;color:#203449}
 body.qz .chatwrap{background:#FAF8F4}
 body.qz .chead{height:52px!important;padding:0 14px!important;background:#FFFEFC;border-bottom:1px solid #E8DCC5;display:flex;align-items:center;justify-content:center;position:relative;gap:0}
 body.qz .chead img{display:block!important;height:24px!important;margin:0!important;order:0}
@@ -264,23 +264,23 @@ body.qz .chead #back{position:absolute;left:8px;top:50%;transform:translateY(-50
 body.qz #pbar{height:2px;background:#EDE8E0}body.qz #pbar i{background:#C9A45C}
 body.qz .av{display:none!important}
 body.qz .chat{background:#FAF8F4;padding-left:16px;padding-right:16px}
-body.qz .msg{font:400 16px/1.5 'DM Sans',system-ui,sans-serif;letter-spacing:-.15px;max-width:88%;padding:14px 18px;border-radius:18px}
+body.qz .msg{font:400 16px/1.5 'Red Hat Text','DM Sans',system-ui,sans-serif;letter-spacing:-.15px;max-width:88%;padding:14px 18px;border-radius:18px}
 body.qz .msg.bot{background:#fff;color:#203449;border:1px solid #EDE8E0;box-shadow:0 1px 2px rgba(32,52,73,.05),0 8px 24px rgba(32,52,73,.05);border-bottom-left-radius:6px}
 body.qz .msg.me{background:#203449;color:#fff;border-bottom-right-radius:6px;font-weight:500}
 body.qz .msg.wide{background:none;border:0;box-shadow:none;padding:0;max-width:100%}
 body.qz .opts2{background:#FAF8F4;border-top:1px solid #EDE8E0;gap:8px;padding:12px 16px}
-body.qz .qr{font:500 15px 'DM Sans',system-ui,sans-serif;min-height:48px;padding:0 18px;background:#FFFEFC;color:#203449;border:1px solid #888076;border-radius:12px;transition:background .2s,border-color .2s,transform .15s}
+body.qz .qr{font:500 15px 'Red Hat Text','DM Sans',system-ui,sans-serif;min-height:48px;padding:0 18px;background:#FFFEFC;color:#203449;border:1px solid #888076;border-radius:12px;transition:background .2s,border-color .2s,transform .15s}
 body.qz .qr:hover,body.qz .qr:active{background:#F5EDDE;border-color:#C9A45C}
 body.qz .qr:active{transform:scale(.98)}
 body.qz .cform{background:#FFFEFC;border-top:1px solid #EDE8E0}
-body.qz .cform input{font:400 16px 'DM Sans',system-ui,sans-serif;background:#fff;border:1px solid #E8DCC5;border-radius:12px;color:#203449}
+body.qz .cform input{font:400 16px 'Red Hat Text','DM Sans',system-ui,sans-serif;background:#fff;border:1px solid #E8DCC5;border-radius:12px;color:#203449}
 body.qz .cform button{background:#203449;color:#fff;border-radius:12px}
 body.qz .card{background:#fff;border:1px solid #E8DCC5;border-radius:18px;box-shadow:0 10px 30px rgba(32,52,73,.08);overflow:hidden}
 body.qz .card .ph{aspect-ratio:4/5}
 body.qz .card h3,body.qz .card .info b{font:600 23px/1.12 'Cormorant Garamond',Georgia,serif;letter-spacing:-.4px;color:#203449}
-body.qz .card .price{font:600 18px 'DM Sans',sans-serif;color:#203449}
-body.qz .card .tag{background:#FFFEFC;color:#806124;border:1px solid #E8DCC5;font:600 11.5px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px}
-body.qz .buy,body.qz .buy.go{background:#203449;color:#fff;font:600 16px 'DM Sans',sans-serif;border-radius:12px;padding:14px;min-height:48px;transition:background .2s}
+body.qz .card .price{font:600 18px 'Red Hat Text','DM Sans',sans-serif;color:#203449}
+body.qz .card .tag{background:#FFFEFC;color:#806124;border:1px solid #E8DCC5;font:600 11.5px 'Red Hat Text','DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px}
+body.qz .buy,body.qz .buy.go{background:#203449;color:#fff;font:600 16px 'Red Hat Text','DM Sans',sans-serif;border-radius:12px;padding:14px;min-height:48px;transition:background .2s}
 body.qz .buy:hover,body.qz .buy:active{background:#152536}
 body.qz .trust{background:#203449}
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
