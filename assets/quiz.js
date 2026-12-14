@@ -49,9 +49,9 @@ function ev(n,d){d=d||{};d.country=GEO.cc||'';d.lang=LANG;send(n,d);try{if(windo
 function link(a){return SHOP+a+'?'+track()}
 
 /* ===== passos ===== */
-var ANS={},I=0,POOL=null,busy=false,CTRYMODE=false,chat=$('#chat'),opts=$('#opts'),form=$('#cform'),inp=$('#cin'),STEPS=[];
+var NAME='',NAMEMODE=false,ANS={},I=0,POOL=null,busy=false,CTRYMODE=false,chat=$('#chat'),opts=$('#opts'),form=$('#cform'),inp=$('#cin'),STEPS=[];
 function buildSteps(){STEPS=[
- {k:'occ',q:function(){return t('q_occ')},o:function(){return[['first',t('o_first')],['bday',t('o_bday')],['wedding',t('o_wedding')],['holiday',t('o_holiday')]]}},
+ {k:'occ',q:function(){return t('q_occ')},o:function(){return[['first',t('o_first')],['bday',t('o_bday')],['wedding',t('o_wedding')],['holiday',t('o_holiday')],['else',t('o_else')]]}},
  {k:'when',q:function(){return t('q_when')},o:function(){return[['soon',t('o_soon')],['mid',t('o_mid')],['far',t('o_far')],['none',t('o_none')]]}},
  {k:'size',q:function(){return t('q_size')},o:function(){return[['6-12',t('s6')],['12-18',t('s12')],['18-24',t('s18')],['2-3',t('s2')],['3-6',t('s3')]]}},
  {k:'style',q:function(){return t('q_style')},o:function(){return[['tulle',t('o_tulle')],['lace',t('o_lace')],['floral',t('o_floral')],['any',t('o_any')]]}},
@@ -84,9 +84,13 @@ function prog(){var f=$('#pbar i'),tt=$('#pnum'),bk=$('#back');if(f)f.style.widt
 function ask(){var s=STEPS[I];prog();busy=true;clearChips();var p=Promise.resolve();
  if(I===0&&!chat.dataset.hi){chat.dataset.hi=1;p=heroShow().then(function(h){return bot(esc(t('hi'))).then(function(){if(!h)return;var pb=document.getElementById('pbar');h.className='hero topstrip';pb.parentNode.insertBefore(h,pb.nextSibling);h.querySelectorAll('video').forEach(function(v){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){})});scroll()})}).then(function(){
   if(!GEO.cc)return;return bot(esc(proofLine()))})}
- p.then(function(){return bot(esc(s.q()))}).then(function(){chips(s.o());busy=false})}
+ p.then(function(){if(I===0&&!chat.dataset.named){chat.dataset.named=1;return bot(esc(t('q_name'))).then(function(){NAMEMODE=true;chips([['__noname',t('skip_name')]]);busy=false;return 'stop'})}}).then(function(r){if(r==='stop')return;return bot(esc(s.q())).then(function(){chips(s.o());busy=false})})}
+function cleanName(x){x=(x||'').replace(/^(my name is|i am|i'm|im|me llamo|soy|mi chiamo|sono|ich bin|ich heiße|je m'appelle|je suis)\s+/i,'').trim();var w=x.split(/\s+/)[0]||'';w=w.replace(/[^\p{L}'\-]/gu,'').slice(0,20);return w?w.charAt(0).toUpperCase()+w.slice(1):''}
+function nameDone(n,label){NAMEMODE=false;NAME=n;if(label)me(label);clearChips();busy=true;(n?bot(esc(t('a_name',{n:n}))):Promise.resolve()).then(function(){ask()})}
 function ackFor(k,v){if(k==='occ')return t('a_'+v);if(k==='when'){if(v==='soon')return ZONE?t('a_soon',{a:fmt(addBiz(7)),b:fmt(addBiz(10))}):t('a_soon2');return t('a_'+v)}if(k==='ctry')return null;return null}
-function answer(v,label){if(busy)return;var s=STEPS[I];ANS[s.k]=v;me(label);ev('QuizStep',{step:s.k,value:v});if(!chat.dataset.st){chat.dataset.st=1;ev('QuizStart',{})}
+function answer(v,label){if(busy)return;var s=STEPS[I];
+ if(s.k==='occ'&&v==='else'){me(label);ev('QuizStep',{step:'occ',value:'else'});clearChips();busy=true;bot(esc(t('a_else',{n:NAME?', '+NAME:''}))+'<br><a href="'+link('/collections/all')+'">'+esc(t('r_all2'))+'</a>').then(function(){return bot(esc(t('a_else2')))}).then(function(){chips(s.o());busy=false});return}
+ ANS[s.k]=v;me(label);ev('QuizStep',{step:s.k,value:v});if(!chat.dataset.st){chat.dataset.st=1;ev('QuizStart',{})}
  var ack=ackFor(s.k,v);
  if(I<STEPS.length-1){I++;clearChips();busy=true;(ack?bot(esc(ack)):Promise.resolve()).then(function(){ask()})}else results()}
 /* pais: troca manual */
@@ -97,6 +101,7 @@ function pickCountry(cc,label){if(busy)return;me(label);CTRYMODE=false;ANS.ctryP
  if(hadCtry&&STEPS[I]&&STEPS[I].k==='ctry'){ANS.ctry=cc;buildSteps();clearChips();busy=true;bot(esc(known?t('a_ctry',{country:cname()}):t('a_ctryX'))).then(function(){I=Math.min(I+1,STEPS.length-1);ask()});return}
  buildSteps();busy=true;bot(esc(known?t('a_ctry',{country:cname()}):t('a_ctryX'))).then(function(){if(!chat.dataset.done)ask();else{busy=false}})}
 opts.addEventListener('click',function(e){var b=e.target.closest('.qr');if(!b)return;var v=b.dataset.v;
+ if(v==='__noname'){nameDone('',b.textContent);return}
  if(v==='__reset'){reset();return}
  if(v==='__coupon'){COUPON=true;ev('QuizCoupon',{});me(b.textContent);clearChips();bot(esc(t('cp_ok'))).then(function(){rebuyLinks();done()});return}
  if(v==='__more'){if(BAG.length){var rs=chat.querySelector('.res');if(rs){rs.scrollIntoView({behavior:'smooth',block:'start'});return}}location.href='../party/'+location.search;return}
@@ -119,6 +124,7 @@ function helpReply(s){var a=fmt(addBiz(7)),b=fmt(addBiz(10));
  if(/real|legit|trust|scam|review|confiable|estafa|fiable|sicher|vertrauen|arnaque|موثوق|احتيال/i.test(s))return t('h_trust');
  return null}
 form.addEventListener('submit',function(e){e.preventDefault();var x=inp.value.trim();if(!x||busy)return;inp.value='';
+ if(NAMEMODE){var nm=cleanName(x);if(x.length>40||/\?/.test(x)||!nm){me(x);var rr=helpReply(x);bot(esc((rr?rr+' ':'')+t('q_name')));return}nameDone(nm,x);return}
  if(CTRYMODE){var c=parseCtry(x);pickCountry(c||'XX',x);return}
  if(I>=STEPS.length||chat.dataset.done){me(x);var r=helpReply(x);bot(esc(r||t('h_def')));return}
  var s=STEPS[I],v=null;
@@ -146,7 +152,7 @@ function score(x){var s=VID[x.h]?4:0;var tx=x.t+' '+x.tags;if(ANS.style&&KW[ANS.
 function cardHtml(m,i){var x=m.x;return'<article class="card"><a class="ph" href="'+pageUrl(x.h)+'" target="_blank" rel="noopener"><img src="'+img(x.imgs[0],600)+'" alt="'+esc(x.t)+'">'+(m.treat?'<span class="tag">'+esc(t('tag_sp'))+'</span>':i===0?'<span class="tag">'+esc(t('tag_top'))+'</span>':'')+'</a><div class="info"><h3>'+esc(x.t)+'</h3><div class="price">'+money(m.fit.price)+'</div><select class="size" aria-label="Size">'+x.vs.map(function(v){return'<option value="'+v.id+'"'+(v.id===m.fit.id?' selected':'')+'>'+esc(v.title.replace(/ \/ /g,' · '))+'</option>'}).join('')+'</select><a class="buy" href="'+buy(m.fit.id)+'">'+esc(t('add'))+'</a><a class="more" href="'+pageUrl(x.h)+'" target="_blank" rel="noopener">'+esc(t('det'))+'</a></div></article>'}
 function allLink(){return'<a href="'+link('/collections/dress-baby-0-24-months')+'">'+esc(t('r_all'))+'</a>'}
 function results(){document.body.classList.add('qdone');ev('QuizComplete',ANS);clearChips();busy=true;chat.dataset.done=1;load();
- bot(esc(t('r_think'))).then(function(){return Promise.all([POOL.baby,POOL.party,POOL.winter])}).then(function(r){return vidScan(r).then(function(){return r})}).then(function(r){
+ bot(esc(NAME?t('r_thinkN',{n:NAME}):t('r_think'))).then(function(){return Promise.all([POOL.baby,POOL.party,POOL.winter])}).then(function(r){return vidScan(r).then(function(){return r})}).then(function(r){
   if(!r[0]&&!r[1]&&!r[2]){return bot(esc(t('r_fail'))+' '+allLink()+'.').then(done)}
   var big=(ANS.size==='2-3'||ANS.size==='3-6'),order=big?[r[1],r[0],r[2]]:[r[0],r[1],r[2]],re=sizeRe(ANS.size),seen={},seenT={},list=[];
   order.forEach(function(arr,pi){(arr||[]).forEach(function(x){var tk=x.t.toLowerCase();if(seen[x.h]||seenT[tk])return;var fit=x.vs.filter(function(v){return re.test(sizeOf(v,x.p))});if(!fit.length)return;seen[x.h]=1;seenT[tk]=1;list.push({x:x,fit:fit[0],sc:score(x)+(pi===0?1:0)})})});
