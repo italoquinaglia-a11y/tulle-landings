@@ -56,4 +56,4 @@ details p{margin-top:10px;font-size:14px;opacity:.8;max-width:760px}
 .cta{background:var(--pri);color:#f6f1e9;text-align:center}
 .cta h2 i{color:#e8c4bb}.cta p{opacity:.8;margin:10px 0 26px;font-size:14px}
 footer{padding:30px 5vw;font-size:12px;opacity:.7;text-align:center}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.trust,.det{grid-template-columns:repeat(2,1fr)}.why{grid-template-columns:1fr}nav{display:none}.hero{min-height:440px}.top span:nth-child(n+2){display:none}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.trust,.det{grid-template-columns:repeat(2,1fr)}.why{grid-template-columns:1fr}header{flex-direction:column;gap:8px;padding:12px 5vw;top:31px}nav{display:flex;gap:16px;overflow-x:auto}nav a{margin-left:0}.hero{min-height:300px}.trust{display:none}section{padding:36px 5vw}.occ{grid-template-columns:1fr 1fr}.logo{font-size:20px}.top span:nth-child(n+2){display:none}}
