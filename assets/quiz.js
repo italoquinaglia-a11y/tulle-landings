@@ -13,7 +13,7 @@ var MAINC=['US','CA','GB','AU','IE','IT','ES','DE','FR'];
 var ZIPRE={US:/^\d{5}(-\d{4})?$/,CA:/^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$/,GB:/^[A-Za-z]{1,2}\d[A-Za-z\d]? ?\d[A-Za-z]{2}$/,AU:/^\d{4}$/,IT:/^\d{5}$/,DE:/^\d{5}$/,FR:/^\d{5}$/,ES:/^\d{5}$/,FI:/^\d{5}$/,NL:/^\d{4} ?[A-Za-z]{2}$/,BE:/^\d{4}$/,AT:/^\d{4}$/,CH:/^\d{4}$/,DK:/^\d{4}$/,NO:/^\d{4}$/,PT:/^\d{4}(-\d{3})?$/,SE:/^\d{3} ?\d{2}$/,PL:/^\d{2}-\d{3}$/};
 function langOK(l){return!!S[l]}
 function pickLang(cc){var bl=(navigator.languages&&navigator.languages[0]||navigator.language||'en').slice(0,2).toLowerCase();
- if(cc&&CLANG[cc])return CLANG[cc];return langOK(bl)?bl:'en'}
+ if(langOK(bl))return bl;if(cc&&CLANG[cc])return CLANG[cc];return 'en'}
 function regionName(cc,lang){try{return new Intl.DisplayNames([lang||LANG],{type:'region'}).of(cc)||cc}catch(e){return cc}}
 function setRegion(cc){GEO.cc=cc;CUR=CURMAP[cc]||'USD';COUNTRY=CURMAP[cc]?cc:'US';ZONE=(cc==='US'||cc==='CA'||cc==='AU'||EUROPE.indexOf(cc)>-1);setLoc()}
 function setLoc(){var m={en:'en-US',es:'es-ES',it:'it-IT',de:'de-DE',fr:'fr-FR',ar:'ar-u-nu-latn'};LOC=m[LANG];if(LANG==='en'){LOC=({GB:'en-GB',AU:'en-AU',CA:'en-CA',IE:'en-IE'})[GEO.cc]||'en-US'}}
@@ -82,7 +82,7 @@ function clearChips(){opts.innerHTML='';opts.dataset.on=''}
 function prog(){var f=$('#pbar i'),tt=$('#pnum'),bk=$('#back');if(f)f.style.width=(Math.min(I,5)/5*100)+'%';if(tt)tt.textContent=I<5?t('of',{a:I+1}):(I<STEPS.length?t('almost'):t('done'));if(bk)bk.style.visibility=(I>0&&!chat.dataset.done)?'visible':'hidden'}
 function ask(){var s=STEPS[I];prog();busy=true;clearChips();var p=Promise.resolve();
  if(I===0&&!chat.dataset.hi){chat.dataset.hi=1;p=heroShow().then(function(h){return bot(esc(t('hi'))).then(function(){if(!h)return;var row=document.createElement('div');row.className='row wide hrowwrap';row.appendChild(h);chat.appendChild(row);h.querySelectorAll('video').forEach(function(v){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){})});scroll()})}).then(function(){
-  if(!GEO.cc)return;var g=esc(t('geo1',{place:place(),country:cname()}))+' <a href="#" class="chg">'+esc(t('notin',{country:cname()}))+'</a>';return bot(g).then(function(){return bot(esc(proofLine()))})})}
+  if(!GEO.cc)return;return bot(esc(proofLine()))})}
  p.then(function(){return bot(esc(s.q()))}).then(function(){chips(s.o());busy=false})}
 function ackFor(k,v){if(k==='occ')return t('a_'+v);if(k==='when'){if(v==='soon')return ZONE?t('a_soon',{a:fmt(addBiz(7)),b:fmt(addBiz(10))}):t('a_soon2');return t('a_'+v)}if(k==='ctry')return null;return null}
 function answer(v,label){if(busy)return;var s=STEPS[I];ANS[s.k]=v;me(label);ev('QuizStep',{step:s.k,value:v});if(!chat.dataset.st){chat.dataset.st=1;ev('QuizStart',{})}
@@ -91,7 +91,7 @@ function answer(v,label){if(busy)return;var s=STEPS[I];ANS[s.k]=v;me(label);ev('
 /* pais: troca manual */
 function askCountry(){if(busy||chat.dataset.done)return;CTRYMODE=true;busy=true;clearChips();bot(esc(t('pickctry'))).then(function(){chips(ctryChips());busy=false})}
 function pickCountry(cc,label){if(busy)return;me(label);CTRYMODE=false;ANS.ctryPicked=1;var known=cc!=='XX';
- if(known){setRegion(cc);GEO.city=null;GEO.guess=false;if(!LANGMANUAL){var nl=pickLang(cc);if(nl!==LANG){applyLang(nl)}}}else{GEO.cc='XX';ZONE=false;GEO.city=null}
+ if(known){setRegion(cc);GEO.city=null;GEO.guess=false}else{GEO.cc='XX';ZONE=false;GEO.city=null}
  renderStrip();POOL=null;load();var hadCtry=STEPS.some(function(x){return x.k==='ctry'});
  if(hadCtry&&STEPS[I]&&STEPS[I].k==='ctry'){ANS.ctry=cc;buildSteps();clearChips();busy=true;bot(esc(known?t('a_ctry',{country:cname()}):t('a_ctryX'))).then(function(){I=Math.min(I+1,STEPS.length-1);ask()});return}
  buildSteps();busy=true;bot(esc(known?t('a_ctry',{country:cname()}):t('a_ctryX'))).then(function(){if(!chat.dataset.done)ask();else{busy=false}})}
@@ -171,9 +171,9 @@ var RV=[['Trusted by 100,000+ families in 60+ countries',''],['It was Perfect! M
 
 /* ===== faixa de regiao, idioma e textos fixos ===== */
 function renderStrip(){var s=$('#rvtop');if(!s)return;var cc=GEO.cc&&GEO.cc!=='XX'?GEO.cc:null;var cur=LANGS.filter(function(l){return l[0]===LANG})[0];
- s.className='geo';s.innerHTML='<button type="button" class="gc" id="gc">'+(cc?flag(cc,20):'')+'<b>'+esc(place()||t('o_other'))+'</b><small>'+esc(t('chg'))+'</small></button><button type="button" class="gl" id="gl" aria-label="'+esc(t('lang'))+'">'+flag(cur[2],20)+'<span>'+LANG.toUpperCase()+'</span>&#9662;</button><div class="gm" id="gm" hidden>'+LANGS.map(function(l){return'<button type="button" data-l="'+l[0]+'">'+flag(l[2],20)+'<span>'+l[1]+'</span></button>'}).join('')+'</div>';
- $('#gc').addEventListener('click',askCountry);$('#gl').addEventListener('click',function(e){e.stopPropagation();var m=$('#gm');m.hidden=!m.hidden});
- $('#gm').addEventListener('click',function(e){var b=e.target.closest('button[data-l]');if(!b)return;LANGMANUAL=true;try{localStorage.setItem('tl_lang',b.dataset.l)}catch(x){}switchLang(b.dataset.l)});
+ s.className='geo';s.innerHTML='<button type="button" class="gc" id="gc" aria-label="'+esc(t('lang'))+'">'+(cc?flag(cc,16):'')+'<span>'+(cc||'')+(cc?' &middot; ':'')+LANG.toUpperCase()+'</span><i>&#9662;</i></button><div class="gm" id="gm" hidden>'+(cc?'<button type="button" data-c="1">'+flag(cc,20)+'<span>'+esc(cname())+' &middot; '+esc(t('chg'))+'</span></button>':'')+LANGS.map(function(l){return'<button type="button" data-l="'+l[0]+'">'+flag(l[2],20)+'<span>'+l[1]+'</span></button>'}).join('')+'</div>';
+ $('#gc').addEventListener('click',function(e){e.stopPropagation();var m=$('#gm');m.hidden=!m.hidden});
+ $('#gm').addEventListener('click',function(e){var c=e.target.closest('button[data-c]');if(c){$('#gm').hidden=true;askCountry();return}var b=e.target.closest('button[data-l]');if(!b)return;LANGMANUAL=true;try{localStorage.setItem('tl_lang',b.dataset.l)}catch(x){}switchLang(b.dataset.l)});
  var tr=$('.trust .txt span');if(tr)tr.textContent=GEO.cc&&GEO.cc!=='XX'?proofLine():t('trust_s')}
 document.addEventListener('click',function(){var m=$('#gm');if(m&&!m.hidden)m.hidden=true});
 function applyLang(l){LANG=l;setLoc();document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
