@@ -103,3 +103,15 @@ img{max-width:100%}.single>*,.gal>*{min-width:0}#desc{overflow-x:auto}#desc tabl
 .rg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:left}.rv{background:#f2efec;border-radius:10px;padding:22px;display:flex;flex-direction:column;gap:12px}
 .rv .st{color:#203449;letter-spacing:3px}.rv p{margin:0;font:16px/1.5 system-ui,sans-serif;color:#203449;flex:1}.rv small{font:13px system-ui,sans-serif;color:#7a6c60}
 @media(max-width:800px){.rg{grid-template-columns:1fr}}
+
+.chatwrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;height:calc(100dvh - 120px);min-height:480px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:8px}
+.chead{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff}.chead img{height:26px}.chead div{display:flex;flex-direction:column;margin-left:auto;text-align:right;font-family:system-ui,sans-serif}.chead b{font-size:14px}.chead span{font-size:12px;color:var(--ok)}
+.chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#faf8f5}
+.msg{max-width:84%;padding:11px 14px;border-radius:18px;font:16px/1.4 system-ui,sans-serif;animation:pop .2s ease}.msg.bot{background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start;color:#203449}.msg.me{background:#203449;color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.msg.wide{max-width:100%;width:100%;background:none;border:0;padding:0}.msg a{color:#203449;font-weight:600}
+.typing{display:flex;gap:4px;padding:14px}.typing i{width:7px;height:7px;border-radius:50%;background:#b9b3ad;animation:bl 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25}}@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.opts2{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 0;background:#fff;border-top:1px solid var(--line);min-height:8px}.opts2:empty{padding:0;border:0}
+.qr{font:600 15px system-ui,sans-serif;padding:11px 16px;border:1.5px solid #203449;border-radius:24px;background:#fff;color:#203449;cursor:pointer}.qr:hover{background:#203449;color:#fff}
+.cform{display:flex;gap:8px;padding:10px 12px;background:#fff}.cform input{flex:1;font:16px system-ui,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:24px;outline:0}.cform input:focus{border-color:#203449}.cform button{border:0;background:#203449;color:#fff;width:44px;border-radius:50%;font-size:16px;cursor:pointer}
+.chat .res{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.chat .res .card{min-width:230px;max-width:230px;scroll-snap-align:start}
