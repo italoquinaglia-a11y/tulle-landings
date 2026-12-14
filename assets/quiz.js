@@ -30,7 +30,7 @@ function bot(html,cls){return new Promise(function(res){var plain=html.replace(/
  var row=document.createElement('div');row.className='row';row.innerHTML=(cls==='wide'?'':AV)+'<div class="msg bot typing"><i></i><i></i><i></i></div>';chat.appendChild(row);setStatus('Lily is typing...');scroll();
  setTimeout(function(){var m=row.querySelector('.msg');m.className='msg bot'+(cls?' '+cls:'');m.innerHTML=html;if(cls==='wide')row.className='row wide';setStatus('AI shopping assistant');scroll();res(m)},d)})}
 function heroShow(){return POOLload().then(function(img0){if(img0){var h=document.createElement('div');h.className='hero';h.id='hero';h.innerHTML='<img src="'+img0+'" alt=""><div class="hcap"><b>Her special day starts here.</b><span>Dresses made for her moment</span></div>';chat.appendChild(h)}})}
-function POOLload(){load();return POOL.party.then(function(l){if(!l)return null;var x=l.filter(function(y){return/tulle|ball|princess/i.test(y.t)})[0]||l[0];return x?img(x.imgs[0],800):null}).catch(function(){return null})}
+function POOLload(){load();return POOL.party.then(function(l){if(!l)return null;var x=l.filter(function(y){return/ombre|pink/i.test(y.t)})[0]||l.filter(function(y){return/tulle|ball|princess/i.test(y.t)})[0]||l[0];return x?img(x.imgs[0],800):null}).catch(function(){return null})}
 function heroHide(){var h=$('#hero');if(h)h.remove()}
 function goBack(){if(busy||I<=0||chat.dataset.done)return;I--;ask()}
 function me(txt){var m=document.createElement('div');m.className='msg me';m.textContent=txt;chat.appendChild(m);scroll()}

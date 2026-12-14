@@ -183,3 +183,4 @@ body.qz .bar,body.qz header.top{display:none}
 .chat .res .buy{background:#203449;border-radius:12px;padding:15px;font-size:16px;min-height:48px}
 .chat .res .card .tag{background:#fff;color:#203449;border:1px solid #e6cf9c;font:700 11.5px Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 @media(max-width:700px){.chatwrap{border-radius:0;height:calc(100dvh - 33px);margin:0;box-shadow:none}.hero{height:170px}}
+.chead img{margin-right:6px!important;height:26px!important}.chead div{margin:0 auto 0 0!important}.hero img{object-position:center 45%}
