@@ -16,7 +16,7 @@ document.querySelectorAll('a[data-shop]').forEach(function(a){a.href=SHOP+a.getA
 var STEPS=[
  {k:'occ',q:'What is the occasion?',s:'This helps us pick the right kind of dress.',o:[['first','First birthday'],['bday','Birthday party'],['wedding','Flower girl or wedding'],['holiday','Holiday or photo shoot']]},
  {k:'when',q:'When is the big day?',s:'We will show only what can reach you in time.',o:[['soon','In the next 2 weeks'],['mid','In 2 to 4 weeks'],['far','More than a month away'],['none','No date yet']]},
- {k:'size',q:'What size does she wear?',s:'Pick her age. If she is between sizes, choose the bigger one.',o:[['6-12','6-12 months'],['12-18','12-18 months'],['18-24','18-24 months'],['2-3','2-3 years']]},
+ {k:'size',q:'What size does she wear?',s:'Pick her age. If she is between sizes, choose the bigger one.',o:[['6-12','6-12 months'],['12-18','12-18 months'],['18-24','18-24 months'],['2-3','2-3 years'],['3-6','3-6 years']]},
  {k:'style',q:'What look do you love?',s:'Last question.',o:[['tulle','Soft tulle and princess'],['lace','Lace and classic'],['floral','Flowers and bows'],['any','Surprise me']]}
 ];
 var KW={tulle:/tulle|princess|ball|puffy|fluffy|tutu|gauze|mesh|sparkle|sequin/i,lace:/lace|vintage|classic|elegant|satin|pearl|embroider/i,floral:/flower|floral|bow|rose|butterfly|ruffle|petal/i};
@@ -34,8 +34,9 @@ function prep(p){var vs=p.variants.filter(function(v){return v.available});if(!v
 var EX=/bodysuit|\bshoe|boot|sneaker|slipper|cap\b|hat\b|headband|pajama|sock|bag\b/i;
 function load(){if(POOL)return;POOL={};
  POOL.baby=jget(SHOP+'/collections/dress-baby-0-24-months/products.json?limit=250&country='+COUNTRY).then(function(j){return j.products.map(prep).filter(Boolean).filter(function(x){return!EX.test(x.t)})}).catch(function(){return null});
+ POOL.party=jget(SHOP+'/collections/party-dresses/products.json?limit=250&country='+COUNTRY).then(function(j){return j.products.map(prep).filter(Boolean).filter(function(x){return!EX.test(x.t)})}).catch(function(){return null});
  POOL.winter=jget(SHOP+'/collections/girls-clothes-0-3-years-winter/products.json?limit=250&country='+COUNTRY).then(function(j){return j.products.map(prep).filter(Boolean).filter(function(x){return/dress/i.test(x.t)&&!EX.test(x.t)})}).catch(function(){return null})}
-function sizeRe(k){return k==='6-12'?/^(6-12|6-9|9-12)|\b(6-12|6-9|9-12) ?m/i:k==='12-18'?/12-18/i:k==='18-24'?/18-24/i:/^2-3/i}
+function sizeRe(k){return k==='6-12'?/^(6-12|6-9|9-12)|\b(6-12|6-9|9-12) ?m/i:k==='12-18'?/12-18/i:k==='18-24'?/18-24/i:k==='2-3'?/^2-3/i:/^(3-4|4-5|5-6|3 |4 |5 |6 )/i}
 function etaText(){var a=addBiz(7),b=addBiz(10),w=ANS.when;
  if(w==='soon')return{ok:true,t:'Your party is close, so choose Express at checkout and order today. Express arrives '+fmt(a)+' to '+fmt(b)+'. If your date is before that, it may not arrive in time.'};
  if(w==='mid')return{ok:true,t:'You have time. Order within the next few days with Express (arrives '+fmt(a)+' to '+fmt(b)+') or Standard (about 14 business days).'};
@@ -45,11 +46,11 @@ function score(x){var s=0,t=x.t+' '+x.tags;if(ANS.style&&KW[ANS.style]&&KW[ANS.s
  if(ANS.occ==='first'&&/birthday|1st|first|cake/i.test(t))s+=2;if(ANS.occ==='wedding'&&/wedding|flower girl|formal|party/i.test(t))s+=2;if(ANS.occ==='holiday'&&/christmas|holiday|winter|velvet|red|plaid/i.test(t))s+=2;if(ANS.occ==='bday'&&/birthday|party/i.test(t))s+=2;
  return s}
 function results(){ev('QuizComplete',ANS);root.innerHTML='<div class="sk" style="height:260px"></div>';window.scrollTo({top:0});
- var src=(ANS.size==='2-3'||ANS.occ==='holiday')?['winter','baby']:['baby','winter'];
- Promise.all([POOL.baby,POOL.winter]).then(function(r){var all=(src[0]==='baby'?[r[0],r[1]]:[r[1],r[0]]);
-  if(!all[0]&&!all[1]){fail();return}
-  var re=sizeRe(ANS.size),seen={},list=[];
-  [all[0]||[],all[1]||[]].forEach(function(arr,pi){arr.forEach(function(x){if(seen[x.h])return;var fit=x.vs.filter(function(v){return re.test(sizeOf(v,x.p))});if(!fit.length)return;seen[x.h]=1;list.push({x:x,fit:fit[0],sc:score(x)+(pi===0?1:0)})})});
+ Promise.all([POOL.baby,POOL.party,POOL.winter]).then(function(r){
+  if(!r[0]&&!r[1]&&!r[2]){fail();return}
+  var big=(ANS.size==='2-3'||ANS.size==='3-6'),order=big?[r[1],r[0],r[2]]:[r[0],r[1],r[2]];
+  var re=sizeRe(ANS.size),seen={},seenT={},list=[];
+  order.forEach(function(arr,pi){(arr||[]).forEach(function(x){var tk=x.t.toLowerCase();if(seen[x.h]||seenT[tk])return;var fit=x.vs.filter(function(v){return re.test(sizeOf(v,x.p))});if(!fit.length)return;seen[x.h]=1;seenT[tk]=1;list.push({x:x,fit:fit[0],sc:score(x)+(pi===0?1:0)})})});
   list.sort(function(a,b){return b.sc-a.sc});
   var top=list.slice(0,3);if(!top.length){empty();return}
   var e=etaText(),sizeLbl=STEPS[2].o.filter(function(o){return o[0]===ANS.size})[0][1];

@@ -30,6 +30,12 @@ pages['birthday']=grid_page('birthday','First Birthday Dresses | Tulle Luce','Tu
  {'collection':'dress-baby-0-24-months','exclude':EX,'chips':[{'label':'All sizes','re':None},{'label':'6-12 months','re':'^(6-12|6-9|9-12)|\\b(6-12|6-9|9-12) ?m'},{'label':'12-18 months','re':'12-18'},{'label':'18-24 months','re':'18-24'}]},
  [("How do I choose the size?","Sizes are listed by age. Tap her age above and we show only the dresses available in that size. Each dress has a size guide on its page."),SHIPFAQ,RETFAQ,("Can I buy two?","Yes. Add each dress to your bag and check out together.")],
  ('Choose her dress','Loading the dresses that are ready to ship'),'Her big day deserves a dress she can twirl in','See the dresses','/collections/dress-baby-0-24-months')
+pages['party']=grid_page('party','Party Dresses for Girls | Tulle Luce','Party dresses for birthdays, weddings and holidays, ready to ship.',
+ 'Party collection','Dresses made for her special day','Tulle, lace and satin dresses for birthdays, weddings and holidays. Pick her size and see only what is ready to ship.',
+ ['Baby to 6 years','Ready to ship','Free standard shipping'],
+ {'collection':'party-dresses','exclude':EX,'chips':[{'label':'All sizes','re':None},{'label':'Baby (0-12 months)','re':'^(0-6|6-12|0-3|3-6|6-9|9-12)|\\b(0-6|6-12) ?m'},{'label':'1-2 years','re':'^(1-2|12-18|18-24)'},{'label':'2-3 years','re':'^2-3'},{'label':'3-6 years','re':'^(3-4|4-5|5-6|3 |4 |5 |6 )'}]},
+ [("How do I choose the size?","Sizes are listed by age. Tap her age above and we show only the dresses available in that size."),SHIPFAQ,RETFAQ,("Can I buy two?","Yes. Add each dress to your bag and check out together.")],
+ ('Choose her dress','Loading the dresses that are ready to ship'),'Find the dress for her big day','See the dresses','/collections/party-dresses')
 pages['winter']=grid_page('winter','Winter Outfits for Girls | Tulle Luce','Warm coats, knit sets and cozy winter outfits for girls, ready to ship.',
  'Winter collection','Warm enough for snow. Cute enough for photos.','Coats, knit sets and cozy outfits for the cold months. Pick her size and see what is ready to ship.',
  ['Coats and knit sets','Ready to ship','Sizes from baby to 6 years'],
@@ -43,8 +49,8 @@ h+='<section class="block" id="shop"><div class="single" id="single"><div class=
 h+='<section class="block"><h2>About this coat</h2><div id="desc" class="sans" style="color:var(--soft);max-width:760px"></div></section>'+PILLS
 h+=faq([("How do I choose the size?","Pick the size above. Sizes that are sold out are crossed out. The product page on the store has the full size guide."),SHIPFAQ,RETFAQ])
 h+=FOOT.format(stickyhtml='<div class="sticky" id="sticky"><a class="cta" href="#shop">Choose size and add to bag</a></div>',cfg=json.dumps(cfg),b="../")
-pages['coat']=h
+pass
 for k,v in pages.items():
     open(k+'/index.html','w').write(v)
-open('index.html','w').write('''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tulle Luce previews</title><link rel="stylesheet" href="assets/style.css?v=3"></head><body><section class="block"><h1>Tulle Luce - page previews</h1><p class="sub">For approval. Nothing here is live on the store.</p><div class="pills"><a class="pill" href="birthday/"><b>First birthday dresses</b><p>Page for first birthday traffic.</p></a><a class="pill" href="winter/"><b>Winter outfits</b><p>Coats, knit sets and cozy outfits.</p></a><a class="pill" href="quiz/"><b>Find her perfect dress (quiz)</b><p>4 questions, then 3 matching dresses.</p></a><a class="pill" href="coat/"><b>Fur collar coat</b><p>Single product page for our best seller.</p></a></div></section></body></html>''')
+open('index.html','w').write('''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tulle Luce previews</title><link rel="stylesheet" href="assets/style.css?v=3"></head><body><section class="block"><h1>Tulle Luce - page previews</h1><p class="sub">For approval. Nothing here is live on the store.</p><div class="pills"><a class="pill" href="birthday/"><b>First birthday dresses</b><p>Page for first birthday traffic.</p></a><a class="pill" href="winter/"><b>Winter outfits</b><p>Coats, knit sets and cozy outfits.</p></a><a class="pill" href="quiz/"><b>Find her perfect dress (quiz)</b><p>4 questions, then 3 matching dresses.</p></a><a class="pill" href="party/"><b>Party dresses</b><p>Birthdays, weddings and holidays.</p></a></div></section></body></html>''')
 print('built')
