@@ -1,12 +1,12 @@
 import json
-HEAD='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{desc}"><meta name="robots" content="noindex"><link rel="stylesheet" href="{b}assets/style.css"></head><body>
+HEAD='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><meta name="description" content="{desc}"><meta name="robots" content="noindex"><link rel="stylesheet" href="{b}assets/style.css?v=3"></head><body>
 <div class="bar">Free standard shipping &middot; Express available at checkout &middot; 30-day exchange window</div>
 <header class="top"><a class="logo" data-shop="/" href="#">Tulle Luce</a><a class="shop" data-shop="{shoppath}" href="#">Shop all</a></header>'''
 TRUST='''<div class="trust"><b>100k+ loved worldwide</b><div class="row"><span>Rated 4.8 out of 5 from 470+ verified store reviews</span></div></div>'''
 PILLS='''<section class="block"><div class="pills"><div class="pill"><b>Ships tracked</b><p>Free standard shipping on every order. Pick Express at checkout when the date is close.</p></div><div class="pill"><b>Easy exchanges</b><p>Not the right fit? Contact us within 30 days of delivery to discuss your refund or exchange options.</p></div><div class="pill"><b>Only what is in stock</b><p>You only see styles and sizes that are available to ship right now.</p></div></div></section>'''
 FOOT='''<footer>&copy; Tulle Luce &middot; <a data-shop="/policies/shipping-policy" href="#">Shipping</a> &middot; <a data-shop="/policies/refund-policy" href="#">Returns</a> &middot; <a data-shop="/pages/contact" href="#">Contact</a></footer>
 {stickyhtml}
-<script>window.PAGE={cfg}</script><script src="{b}assets/app.js"></script></body></html>'''
+<script>window.PAGE={cfg}</script><script src="{b}assets/app.js?v=3"></script></body></html>'''
 def faq(items):
     return '<section class="block"><h2>Questions, answered</h2><p class="sub">The things moms ask us most.</p>'+''.join('<details><summary>%s</summary><p>%s</p></details>'%i for i in items)+'</section>'
 def final(h,btn):
@@ -46,5 +46,5 @@ h+=FOOT.format(stickyhtml='<div class="sticky" id="sticky"><a class="cta" href="
 pages['coat']=h
 for k,v in pages.items():
     open(k+'/index.html','w').write(v)
-open('index.html','w').write('''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tulle Luce previews</title><link rel="stylesheet" href="assets/style.css"></head><body><section class="block"><h1>Tulle Luce - page previews</h1><p class="sub">For approval. Nothing here is live on the store.</p><div class="pills"><a class="pill" href="birthday/"><b>First birthday dresses</b><p>Page for first birthday traffic.</p></a><a class="pill" href="winter/"><b>Winter outfits</b><p>Coats, knit sets and cozy outfits.</p></a><a class="pill" href="coat/"><b>Fur collar coat</b><p>Single product page for our best seller.</p></a></div></section></body></html>''')
+open('index.html','w').write('''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tulle Luce previews</title><link rel="stylesheet" href="assets/style.css?v=3"></head><body><section class="block"><h1>Tulle Luce - page previews</h1><p class="sub">For approval. Nothing here is live on the store.</p><div class="pills"><a class="pill" href="birthday/"><b>First birthday dresses</b><p>Page for first birthday traffic.</p></a><a class="pill" href="winter/"><b>Winter outfits</b><p>Coats, knit sets and cozy outfits.</p></a><a class="pill" href="coat/"><b>Fur collar coat</b><p>Single product page for our best seller.</p></a></div></section></body></html>''')
 print('built')
