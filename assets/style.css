@@ -214,3 +214,11 @@ body.qdone .hero{display:none}
 .hero{border-bottom:0;border-top:1px solid #eee7e1;padding:8px 10px 4px;background:#faf7f3}
 .hv{flex:0 0 80px}.hv video{width:80px;height:104px}
 @media(max-width:700px){#rvtop small{display:none!important}}
+
+/* v27: bag step, hero in flow, static proof line */
+.hrowwrap .hero{padding:0;background:none;border:0;width:100%}.hrowwrap .hv{flex:0 0 84px}.hrowwrap .hv video{width:84px;height:116px}
+.bagbox{background:#fff;border:1px solid #eee7e1;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;font:14px/1.35 Inter,system-ui,sans-serif;color:#203449;width:100%;box-sizing:border-box}
+.bagbox>b{font:600 18px Georgia,serif}.bagbox .bl{display:flex;justify-content:space-between;gap:10px}.bagbox .bl small{display:block;color:#7a6c60;font-size:12px}.bagbox .bl em{font-style:normal;font-weight:600}.bagbox .tot{border-top:1px solid #eee7e1;padding-top:8px;font-weight:600}
+.bagbox .bq{background:#faf7f3;border-radius:10px;padding:8px 10px;font-size:12.5px}.bagbox .bq small{color:#7a6c60}.bagbox .bn{font-size:12px;color:#5a6a78;text-align:center}
+.bagbox .go{display:block;text-align:center;min-height:50px;line-height:50px;border-radius:12px;font-weight:600;text-decoration:none}
+body.kb .hrowwrap{display:none}
