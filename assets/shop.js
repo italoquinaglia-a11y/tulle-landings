@@ -4,7 +4,7 @@ var BEST=window.SHOP_BEST||[];
 function norm(s){return (s||'').toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ').trim()}
 function get(c,p){return fetch(SHOP+'/collections/'+c+'/products.json?limit=250&page='+p).then(function(r){return r.json()}).then(function(j){return j.products||[]}).catch(function(){return[]})}
 Promise.all(M.cols.map(function(c){return Promise.all([1,2].slice(0,c[1]).map(function(p){return get(c[0],p)}))})).then(function(a){
- var seen={},L=[];a.forEach(function(g){g.forEach(function(ps){ps.forEach(function(x){if(seen[x.handle])return;seen[x.handle]=1;
+ var seen={},L=[];a.forEach(function(g){g.forEach(function(ps){ps.forEach(function(x){if(seen[x.handle]||/pajama|pyjama|sleepwear|nightgown|fleece pajamas/i.test(x.title))return;seen[x.handle]=1;
   var vs=x.variants.filter(function(v){return v.available});if(!vs.length||!x.images.length)return;
   var pr=Math.min.apply(null,vs.map(function(v){return parseFloat(v.price)}));
   var t=x.title,k=/coat|jacket/i.test(t)?'Coats & jackets':/set|outfit|jeans|pants|palazzo/i.test(t)?'Sets & outfits':'Dresses';
@@ -12,15 +12,15 @@ Promise.all(M.cols.map(function(c){return Promise.all([1,2].slice(0,c[1]).map(fu
  if(M.id==='best'){L=L.filter(function(x){return x.r>=0}).sort(function(a,b){return a.r-b.r});L.forEach(function(x,i){if(i<8)x.tag='Best seller'})}
  var hero=L[0];if(hero)document.querySelector('.hero').style.backgroundImage="url("+hero.img.replace('_600x','_1200x')+")";
  var cats={};L.forEach(function(x){cats[x.k]=(cats[x.k]||0)+1});
- var N=24,f='All',under=false,sort=M.id==='best'?'feat':'feat';
+ var N=24,rx=null,f='All',under=false,sort=M.id==='best'?'feat':'feat';
  var chips=document.getElementById('chips'),grid=document.getElementById('grid'),cnt=document.getElementById('cnt');
  var names=['All'].concat(Object.keys(cats)).concat(['Under $40']);
  function draw(){chips.innerHTML=names.map(function(n){return '<button class="'+((n===f||(n==='Under $40'&&under))?'on':'')+'" data-n="'+n+'">'+n+'</button>'}).join('');
-  var R=L.filter(function(x){return (f==='All'||x.k===f)&&(!under||x.p<40)});
+  var R=L.filter(function(x){return (f==='All'||x.k===f)&&(!under||x.p<40)&&(!rx||rx.test(x.t))});
   if(sort==='lo')R.sort(function(a,b){return a.p-b.p});if(sort==='hi')R.sort(function(a,b){return b.p-a.p});
   cnt.textContent=(R.length<=60?R.length+' styles · ':'')+'Free tracked U.S. shipping';
   var T=R.length;R=R.slice(0,N);grid.innerHTML=R.map(function(x){return '<a class="card" href="'+SHOP+'/products/'+x.h+U+'"><div class="im">'+(x.tag?'<span class="tag">'+x.tag+'</span>':'')+(x.p<40?'<span class="tag" style="left:auto;right:10px;background:#a77f73">Under $40</span>':'')+'<img loading="lazy" src="'+x.img+'" alt="'+x.t.replace(/"/g,'')+'"></div><h3>'+x.t+'</h3><div class="p">$'+x.p.toFixed(2)+'</div><div class="s">Free U.S. shipping</div><span class="v">View '+M.noun+'</span></a>'}).join('')+(T>N?'<div style="grid-column:1/-1;text-align:center;margin-top:20px"><button id="more" class="btn" style="all:unset;cursor:pointer;background:#2b221e;color:#f6f1e9;padding:14px 26px;font-size:11px;letter-spacing:.18em;text-transform:uppercase">Show more ('+(T-N)+')</button></div>':'');var mb=document.getElementById('more');if(mb)mb.onclick=function(){N+=24;draw()}}
- chips.onclick=function(e){var n=e.target.dataset.n;if(!n)return;N=24;if(n==='Under $40'){under=!under}else{f=n}draw()};
+ chips.onclick=function(e){var n=e.target.dataset.n;if(!n)return;N=24;rx=null;if(n==='Under $40'){under=!under}else{f=n}draw()};
  document.getElementById('sort').onchange=function(){sort=this.value;draw()};
- document.querySelectorAll('.occ button').forEach(function(b){b.onclick=function(){f=b.dataset.f||'All';under=b.dataset.u==='1';draw();document.getElementById('shop').scrollIntoView({behavior:'smooth'})}});
+ document.querySelectorAll('.occ button').forEach(function(b){b.onclick=function(){f=b.dataset.f||'All';under=b.dataset.u==='1';rx=b.dataset.r?new RegExp(b.dataset.r,'i'):null;N=24;draw();document.getElementById('shop').scrollIntoView({behavior:'smooth'})}});
  draw()})})();
