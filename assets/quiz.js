@@ -15,7 +15,8 @@ function langOK(l){return!!S[l]}
 function pickLang(cc){var bl=(navigator.languages&&navigator.languages[0]||navigator.language||'en').slice(0,2).toLowerCase();
  if(langOK(bl))return bl;if(cc&&CLANG[cc])return CLANG[cc];return 'en'}
 function regionName(cc,lang){try{return new Intl.DisplayNames([lang||LANG],{type:'region'}).of(cc)||cc}catch(e){return cc}}
-function setRegion(cc){GEO.cc=cc;CUR=CURMAP[cc]||'USD';COUNTRY=CURMAP[cc]?cc:'US';ZONE=(cc==='US'||cc==='CA'||cc==='AU'||EUROPE.indexOf(cc)>-1);setLoc()}
+function hFlag(cc){try{var l=document.querySelector('.chead>img');if(!l||!cc||!/^[A-Za-z]{2}$/.test(cc))return;var f=document.getElementById('hflag');if(!f){f=document.createElement('img');f.id='hflag';f.alt='';l.insertAdjacentElement('afterend',f)}f.src='https://flagcdn.com/48x36/'+cc.toLowerCase()+'.png'}catch(e){}}
+function setRegion(cc){hFlag(cc);GEO.cc=cc;CUR=CURMAP[cc]||'USD';COUNTRY=CURMAP[cc]?cc:'US';ZONE=(cc==='US'||cc==='CA'||cc==='AU'||EUROPE.indexOf(cc)>-1);setLoc()}
 function setLoc(){var m={en:'en-US',es:'es-ES',it:'it-IT',de:'de-DE',fr:'fr-FR',ar:'ar-u-nu-latn'};LOC=m[LANG];if(LANG==='en'){LOC=({GB:'en-GB',AU:'en-AU',CA:'en-CA',IE:'en-IE'})[GEO.cc]||'en-US'}}
 function t(k,v){var s=(S[LANG]&&S[LANG][k]!=null)?S[LANG][k]:S.en[k];if(s==null)s=k;if(v)Object.keys(v).forEach(function(x){s=s.split('{'+x+'}').join(v[x])});return s}
 function cname(){return GEO.cc&&GEO.cc!=='XX'?regionName(GEO.cc):''}
@@ -81,7 +82,7 @@ function chips(list){opts.innerHTML=list.map(function(o){return'<button class="q
 function clearChips(){opts.innerHTML='';opts.dataset.on=''}
 function prog(){var f=$('#pbar i'),tt=$('#pnum'),bk=$('#back');if(f)f.style.width=(Math.min(I,5)/5*100)+'%';if(tt)tt.textContent=I<5?t('of',{a:I+1}):(I<STEPS.length?t('almost'):t('done'));if(bk)bk.style.visibility=(I>0&&!chat.dataset.done)?'visible':'hidden'}
 function ask(){var s=STEPS[I];prog();busy=true;clearChips();var p=Promise.resolve();
- if(I===0&&!chat.dataset.hi){chat.dataset.hi=1;p=heroShow().then(function(h){return bot(esc(t('hi'))).then(function(){if(!h)return;var row=document.createElement('div');row.className='row wide hrowwrap';row.appendChild(h);chat.appendChild(row);h.querySelectorAll('video').forEach(function(v){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){})});scroll()})}).then(function(){
+ if(I===0&&!chat.dataset.hi){chat.dataset.hi=1;p=heroShow().then(function(h){return bot(esc(t('hi'))).then(function(){if(!h)return;var pb=document.getElementById('pbar');h.className='hero topstrip';pb.parentNode.insertBefore(h,pb.nextSibling);h.querySelectorAll('video').forEach(function(v){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){})});scroll()})}).then(function(){
   if(!GEO.cc)return;return bot(esc(proofLine()))})}
  p.then(function(){return bot(esc(s.q()))}).then(function(){chips(s.o());busy=false})}
 function ackFor(k,v){if(k==='occ')return t('a_'+v);if(k==='when'){if(v==='soon')return ZONE?t('a_soon',{a:fmt(addBiz(7)),b:fmt(addBiz(10))}):t('a_soon2');return t('a_'+v)}if(k==='ctry')return null;return null}

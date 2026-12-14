@@ -284,3 +284,7 @@ body.qz .buy,body.qz .buy.go{background:#203449;color:#fff;font:600 16px 'Red Ha
 body.qz .buy:hover,body.qz .buy:active{background:#152536}
 body.qz .trust{background:#203449}
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* v30: videos na faixa fixa do topo; bandeira ao lado da logo */
+.hero.topstrip{display:block;flex:0 0 auto;background:#fff;border:0;border-bottom:1px solid #eee7e1;padding:8px 10px;overflow:visible}.hero.topstrip .hrow{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch}.hero.topstrip .hv{flex:0 0 72px}.hero.topstrip .hv video{width:72px;height:100px;object-fit:cover;border-radius:10px;display:block}
+#hflag{width:22px;height:16px;border-radius:3px;object-fit:cover;margin:0 0 0 2px!important;box-shadow:0 0 0 1px rgba(32,52,73,.15);flex:0 0 auto}
