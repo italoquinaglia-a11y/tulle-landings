@@ -18,7 +18,7 @@ Promise.all(M.cols.map(function(c){return Promise.all([1,2].slice(0,c[1]).map(fu
  function draw(){chips.innerHTML=names.map(function(n){return '<button class="'+((n===f||(n==='Under $40'&&under))?'on':'')+'" data-n="'+n+'">'+n+'</button>'}).join('');
   var R=L.filter(function(x){return (f==='All'||x.k===f)&&(!under||x.p<40)});
   if(sort==='lo')R.sort(function(a,b){return a.p-b.p});if(sort==='hi')R.sort(function(a,b){return b.p-a.p});
-  cnt.textContent=R.length+' styles · Free tracked U.S. shipping';
+  cnt.textContent=(R.length<=60?R.length+' styles · ':'')+'Free tracked U.S. shipping';
   var T=R.length;R=R.slice(0,N);grid.innerHTML=R.map(function(x){return '<a class="card" href="'+SHOP+'/products/'+x.h+U+'"><div class="im">'+(x.tag?'<span class="tag">'+x.tag+'</span>':'')+(x.p<40?'<span class="tag" style="left:auto;right:10px;background:#a77f73">Under $40</span>':'')+'<img loading="lazy" src="'+x.img+'" alt="'+x.t.replace(/"/g,'')+'"></div><h3>'+x.t+'</h3><div class="p">$'+x.p.toFixed(2)+'</div><div class="s">Free U.S. shipping</div><span class="v">View '+M.noun+'</span></a>'}).join('')+(T>N?'<div style="grid-column:1/-1;text-align:center;margin-top:20px"><button id="more" class="btn" style="all:unset;cursor:pointer;background:#2b221e;color:#f6f1e9;padding:14px 26px;font-size:11px;letter-spacing:.18em;text-transform:uppercase">Show more ('+(T-N)+')</button></div>':'');var mb=document.getElementById('more');if(mb)mb.onclick=function(){N+=24;draw()}}
  chips.onclick=function(e){var n=e.target.dataset.n;if(!n)return;N=24;if(n==='Under $40'){under=!under}else{f=n}draw()};
  document.getElementById('sort').onchange=function(){sort=this.value;draw()};
