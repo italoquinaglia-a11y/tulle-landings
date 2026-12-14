@@ -34,13 +34,17 @@ function proofLine(){var n=0;if(STATS&&GEO.cc&&STATS.orders&&STATS.asOf){var age
 function img(src,w){if(!src)return'';src=src.replace(/^\/\//,'https://');return src.replace(/(\.\w+)(\?|$)/,'_'+w+'x$1$2')}
 function track(){var tt=new URLSearchParams();['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid','ttclid'].forEach(function(k){if(qs.get(k))tt.set(k,qs.get(k))});
  if(!tt.get('utm_source'))tt.set('utm_source','landing');if(!tt.get('utm_medium'))tt.set('utm_medium','lp');if(!tt.get('utm_campaign'))tt.set('utm_campaign','quiz');if(!tt.get('utm_content'))tt.set('utm_content','quiz');return tt.toString()}
+var COUPON=false;
 function buy(id){var ids=(id instanceof Array)?id:[id],q={};ids.forEach(function(i){q[i]=(q[i]||0)+1});var u=SHOP+'/cart/'+Object.keys(q).map(function(i){return i+':'+q[i]}).join(',')+'?'+track();
  if(GEO.cc&&GEO.cc!=='XX'&&!GEO.guess||ANS.ctryPicked)u+='&checkout[shipping_address][country]='+encodeURIComponent(regionName(GEO.cc,'en'));
  if(ANS.zip&&ANS.zip!=='skip')u+='&checkout[shipping_address][zip]='+encodeURIComponent(ANS.zip);
- ['occ','when','size','style','bud'].forEach(function(k){if(ANS[k])u+='&attributes[quiz_'+k+']='+encodeURIComponent(ANS[k])});if(GEO.cc)u+='&attributes[quiz_country]='+GEO.cc;if(ANS.express)u+='&attributes[quiz_express]=yes';return u}
+ ['occ','when','size','style','bud'].forEach(function(k){if(ANS[k])u+='&attributes[quiz_'+k+']='+encodeURIComponent(ANS[k])});if(GEO.cc)u+='&attributes[quiz_country]='+GEO.cc;if(ANS.express)u+='&attributes[quiz_express]=yes';u+='&attributes[quiz_sid]='+SID;if(COUPON)u+='&discount=WELCOME10';return u}
 function pageUrl(h){return SHOP+'/products/'+h+'?'+track()}
 function jget(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
-function ev(n,d){d=d||{};d.country=GEO.cc||'';d.lang=LANG;try{if(window.fbq)window.fbq('trackCustom',n,d)}catch(e){}try{(window.dataLayer=window.dataLayer||[]).push({event:n,quiz:d})}catch(e){}}
+var SID=(function(){try{var x=sessionStorage.getItem('tl_sid');if(!x){x=Math.random().toString(36).slice(2,10)+Date.now().toString(36);sessionStorage.setItem('tl_sid',x)}return x}catch(e){return 'na'+Date.now().toString(36)}})();
+var COLLECT=window.TL_COLLECT||'';
+function send(n,d){try{var o={sid:SID,e:n,t:Date.now(),f:'chat',u:qs.get('utm_source')||'',c:qs.get('utm_campaign')||'',x:qs.get('utm_content')||'',cc:GEO.cc||'',l:LANG,d:d};var b=JSON.stringify(o);if(COLLECT&&navigator.sendBeacon)navigator.sendBeacon(COLLECT,b)}catch(e){}}
+function ev(n,d){d=d||{};d.country=GEO.cc||'';d.lang=LANG;send(n,d);try{if(window.fbq)window.fbq('trackCustom',n,d)}catch(e){}try{(window.dataLayer=window.dataLayer||[]).push({event:n,quiz:d})}catch(e){}}
 function link(a){return SHOP+a+'?'+track()}
 
 /* ===== passos ===== */
@@ -93,6 +97,7 @@ function pickCountry(cc,label){if(busy)return;me(label);CTRYMODE=false;ANS.ctryP
  buildSteps();busy=true;bot(esc(known?t('a_ctry',{country:cname()}):t('a_ctryX'))).then(function(){if(!chat.dataset.done)ask();else{busy=false}})}
 opts.addEventListener('click',function(e){var b=e.target.closest('.qr');if(!b)return;var v=b.dataset.v;
  if(v==='__reset'){reset();return}
+ if(v==='__coupon'){COUPON=true;ev('QuizCoupon',{});me(b.textContent);clearChips();bot(esc(t('cp_ok'))).then(function(){rebuyLinks();done()});return}
  if(v==='__more'){if(BAG.length){var rs=chat.querySelector('.res');if(rs){rs.scrollIntoView({behavior:'smooth',block:'start'});return}}location.href='../party/'+location.search;return}
  if(v==='__ctry'){askCountry();return}
  if(v.indexOf('C:')===0){pickCountry(v.slice(2),b.textContent);return}
@@ -159,7 +164,8 @@ function addBag(it){BAG.push(it);var tot=BAG.reduce(function(a,b){return a+parse
  var rv=RV[1+(BAG.length%(RV.length-1))];
  var html='<div class="bagbox"><b>'+esc(t('bag'))+'</b>'+BAG.map(function(b){return'<div class="bl"><span>'+esc(b.t)+'<small>'+esc(b.sz)+'</small></span><em>'+money(b.pr)+'</em></div>'}).join('')+'<div class="bl tot"><span>'+esc(t('sub'))+'</span><em>'+money(tot)+'</em></div><div class="bq">&#9733;&#9733;&#9733;&#9733;&#9733; &ldquo;'+esc(rv[0])+'&rdquo; <small>'+esc(rv[1])+'</small></div><div class="bn">'+esc(ZONE?t('bag_note'):t('bag_note2'))+'</div><a class="buy go" href="'+buy(BAG.map(function(b){return b.id}))+'">'+esc(t('go'))+'</a></div>';
  clearChips();busy=true;bot(esc(t('bag_add'))).then(function(){return bot(html,'wide')}).then(function(tt){var a=tt.querySelector('.go');if(a)a.addEventListener('click',function(){a.textContent=t('opening');ev('QuizCheckout',{n:BAG.length})});busy=false;chips([['__more',t('more')],['__reset',t('reset')]]);scroll()})}
-function done(){busy=false;chips([['__more',t('seemore')],['__reset',t('reset')]]);scroll()}
+function rebuyLinks(){chat.querySelectorAll('a.buy').forEach(function(a){var h=a.getAttribute('href')||'';if(h.indexOf('/cart/')>-1&&h.indexOf('discount=')<0)a.setAttribute('href',h+(h.indexOf('?')>-1?'&':'?')+'discount=WELCOME10')})}
+function done(){busy=false;var c=[['__more',t('seemore')],['__reset',t('reset')]];if(!COUPON&&chat.querySelector('.res'))c.unshift(['__coupon',t('cp_btn')]);chips(c);scroll()}
 function reset(){chat.dataset.hold='';document.body.classList.remove('qdone');ANS={};I=0;chat.innerHTML='';chat.dataset.hi='';chat.dataset.done='';chat.dataset.st='';CTRYMODE=false;buildSteps();ask()}
 var RV=[['Trusted by 100,000+ families in 60+ countries',''],['It was Perfect! My daughter and I are both obsessed with the dress.','Diana R.'],['The dress fits perfectly! It suits my baby\'s fairy theme first birthday party!','Myla V.'],['Excellent experience with customer service and beautiful dresses purchased.','Tolu T.'],['Fast delivery and beautiful combo. Quality is good and colours are like on the pictures.','Marie M.'],['Absolutely Fantastic in Quality and Appearance.','Victoria S.']];
 
