@@ -41,7 +41,7 @@ select{background:var(--card);border:1px solid var(--bd);padding:9px;font:inheri
 .card .im{aspect-ratio:3/4;background:var(--mut) center/cover;position:relative;overflow:hidden}
 .card .im img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .card:hover img{transform:scale(1.04)}
-.tag{position:absolute;top:10px;left:10px;background:var(--pri);color:#f6f1e9;font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:5px 8px}
+.tag{z-index:2;position:absolute;top:10px;left:10px;background:var(--pri);color:#f6f1e9;font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:5px 8px}
 .card h3{font-size:19px;margin-top:12px;line-height:1.2}
 .card .p{font-size:14px;margin-top:2px}
 .card .s{font-size:9px;letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-top:3px}
