@@ -31,7 +31,7 @@ function ask(){var s=STEPS[I];
  if(I===0)load()}
 function sizeOf(v,p){var names=p.options.map(function(o){return o.name.toLowerCase()});var i=names.indexOf('size');var k=i>-1?'option'+(i+1):'option1';return v[k]||v.title}
 function prep(p){var vs=p.variants.filter(function(v){return v.available});if(!vs.length)return null;return{h:p.handle,t:p.title,imgs:p.images.map(function(i){return i.src}),vs:vs,p:p,tags:(p.tags||[]).join(' ')}}
-var EX=/bodysuit|\bshoe|boot|sneaker|slipper|cap\b|hat\b|headband|pajama|sock|bag\b/i;
+var EX=/bodysuit|children.s body\b|\bbody\b|\bshoe|boot|sneaker|slipper|cap\b|hat\b|headband|pajama|sock|bag\b/i;
 function load(){if(POOL)return;POOL={};
  POOL.baby=jget(SHOP+'/collections/dress-baby-0-24-months/products.json?limit=250&country='+COUNTRY).then(function(j){return j.products.map(prep).filter(Boolean).filter(function(x){return!EX.test(x.t)})}).catch(function(){return null});
  POOL.party=jget(SHOP+'/collections/party-dresses/products.json?limit=250&country='+COUNTRY).then(function(j){return j.products.map(prep).filter(Boolean).filter(function(x){return!EX.test(x.t)})}).catch(function(){return null});
