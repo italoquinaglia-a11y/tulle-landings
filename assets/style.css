@@ -120,3 +120,5 @@ img{max-width:100%}.single>*,.gal>*{min-width:0}#desc{overflow-x:auto}#desc tabl
 .row{display:flex;gap:8px;align-items:flex-end;max-width:92%}.row.wide{max-width:100%;width:100%}.row .msg{max-width:100%}
 .av{flex:0 0 30px;height:30px;border-radius:50%;background:#203449;color:#c9a45c;font:700 12px system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
 #cstat.on{color:#203449;font-weight:600}.rvn{display:block;margin-top:6px;color:#7a6c60;font-size:12px}
+
+.av{position:relative}.av::after{content:'';position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:#3fae6a;border:2px solid #fff}.chead b em{font-style:normal;font-weight:400;color:#7a6c60;font-size:13px}

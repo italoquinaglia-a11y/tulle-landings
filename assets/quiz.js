@@ -14,7 +14,7 @@ function fmt(d){return d.toLocaleDateString('en-US',{weekday:'short',month:'shor
 document.querySelectorAll('a[data-shop]').forEach(function(a){a.href=SHOP+a.getAttribute('data-shop')+'?'+track()});
 
 var STEPS=[
- {k:'occ',q:"Hi! I'm the Tulle Luce dress helper. I'll find her perfect dress in about a minute. What is the occasion?",o:[['first','First birthday'],['bday','Birthday party'],['wedding','Flower girl or wedding'],['holiday','Holiday or photo shoot']]},
+ {k:'occ',q:"What is the occasion?",o:[['first','First birthday'],['bday','Birthday party'],['wedding','Flower girl or wedding'],['holiday','Holiday or photo shoot']]},
  {k:'when',q:'Lovely! When is the big day?',o:[['soon','In the next 2 weeks'],['mid','In 2 to 4 weeks'],['far','More than a month away'],['none','No date yet']]},
  {k:'size',q:'What size does she wear? You can tap one, or just type her height or age, like "34 in", "90 cm" or "18 months".',o:[['6-12','6-12 months'],['12-18','12-18 months'],['18-24','18-24 months'],['2-3','2-3 years'],['3-6','3-6 years']]},
  {k:'style',q:'What look do you love?',o:[['tulle','Soft tulle and princess'],['lace','Lace and classic'],['floral','Flowers and bows'],['any','Surprise me']]},
@@ -24,18 +24,19 @@ var KW={tulle:/tulle|princess|ball|puffy|fluffy|tutu|gauze|mesh|sparkle|sequin/i
 var ANS={},I=0,POOL=null,busy=false,chat=$('#chat'),opts=$('#opts'),form=$('#cform'),inp=$('#cin');
 
 function scroll(){var l=chat.lastElementChild;if(l)l.scrollIntoView({behavior:'smooth',block:'end'})}
-var AV='<span class="av">TL</span>';
-function setStatus(t){var e=$('#cstat');if(e)e.textContent=t;var e2=$('#cstat');if(e2)e2.className=t==='typing...'?'on':''}
+var AV='<span class="av">L</span>';
+function setStatus(t){var e=$('#cstat');if(e)e.textContent=t;var e2=$('#cstat');if(e2)e2.className=/typing/.test(t)?'on':''}
 function bot(html,cls){return new Promise(function(res){var plain=html.replace(/<[^>]+>/g,'');var d=cls==='wide'?350:Math.min(500+plain.length*16,1900);
- var row=document.createElement('div');row.className='row';row.innerHTML=(cls==='wide'?'':AV)+'<div class="msg bot typing"><i></i><i></i><i></i></div>';chat.appendChild(row);setStatus('typing...');scroll();
- setTimeout(function(){var m=row.querySelector('.msg');m.className='msg bot'+(cls?' '+cls:'');m.innerHTML=html;if(cls==='wide')row.className='row wide';setStatus('Virtual assistant');scroll();res(m)},d)})}
+ var row=document.createElement('div');row.className='row';row.innerHTML=(cls==='wide'?'':AV)+'<div class="msg bot typing"><i></i><i></i><i></i></div>';chat.appendChild(row);setStatus('Lily is typing...');scroll();
+ setTimeout(function(){var m=row.querySelector('.msg');m.className='msg bot'+(cls?' '+cls:'');m.innerHTML=html;if(cls==='wide')row.className='row wide';setStatus('AI shopping assistant');scroll();res(m)},d)})}
 function me(txt){var m=document.createElement('div');m.className='msg me';m.textContent=txt;chat.appendChild(m);scroll()}
 function chips(list){opts.innerHTML=list.map(function(o){return'<button class="qr" data-v="'+esc(o[0])+'">'+esc(o[1])+'</button>'}).join('');opts.dataset.on=1}
 function clearChips(){opts.innerHTML='';opts.dataset.on=''}
 
-function ask(){var s=STEPS[I];busy=true;clearChips();bot(esc(s.q)).then(function(){chips(s.o);busy=false;inp.focus&&0})}
+function ask(){var s=STEPS[I];busy=true;clearChips();var p=Promise.resolve();if(I===0&&!chat.dataset.hi){chat.dataset.hi=1;p=bot("Hi, I'm Lily, the Tulle Luce AI shopping assistant.").then(function(){return bot("Tell me a little about her and I'll find the perfect dress in about a minute.")})}p.then(function(){return bot(esc(s.q))}).then(function(){chips(s.o);busy=false})}
 function answer(v,label){if(busy)return;var s=STEPS[I];ANS[s.k]=v;me(label);ev('QuizStep',{step:s.k,value:v});if(!chat.dataset.st){chat.dataset.st=1;ev('QuizStart',{})}
- var ack={occ:'Great choice.',when:'Got it, thank you.',size:'Perfect.',style:'Lovely taste.'}[s.k];
+ var AK={occ:{first:'A first birthday! Such a special day.',bday:'A birthday party, how fun!',wedding:'Aww, a flower girl! So sweet.',holiday:'Photos in a pretty dress, love it.'},when:{soon:'Soon! I will show you what can arrive in time.',mid:'Perfect, plenty of time to choose.',far:'Great, you have lots of time.',none:'No rush, then.'},size:'Thank you, that helps me pick the right fit.',style:'Lovely taste!'};
+ var ack=AK[s.k];ack=ack&&typeof ack==='object'?ack[v]:ack;
  if(I<STEPS.length-1){I++;clearChips();busy=true;bot(ack?esc(ack):'Ok.').then(function(){return s.k==='when'?bot('Moms say: &ldquo;The dress fits perfectly! It suits my baby\'s fairy theme first birthday party!&rdquo; <small class="rvn">Myla V. &middot; Verified purchase</small>'):null}).then(function(){ask()})}else results()}
 opts.addEventListener('click',function(e){var b=e.target.closest('.qr');if(!b)return;if(b.dataset.v==='__reset'){reset();return}if(b.dataset.v==='__more'){location.href='../party/'+location.search;return}answer(b.dataset.v,b.textContent)});
 
