@@ -54,7 +54,7 @@ function ev(n,d){d=d||{};d.country=GEO.cc||'';d.lang=LANG;d.mode=MODE;send(n,d);
 function link(a){return SHOP+a+'?'+track()}
 
 /* ===== passos ===== */
-var ANS={},I=0,POOL=null,busy=false,CTRYMODE=false,chat=$('#chat'),opts=$('#opts'),form=$('#cform'),inp=$('#cin'),STEPS=[];
+var NAME='',NAMEMODE=false,ANS={},I=0,POOL=null,busy=false,CTRYMODE=false,chat=$('#chat'),opts=$('#opts'),form=$('#cform'),inp=$('#cin'),STEPS=[];
 function sizeOpts(){var a=[['6-12',t('s6')],['12-18',t('s12')],['18-24',t('s18')],['2-3',t('s2')],['3-6',t('s3')]];if(MODE!=='winter')a.push(['7-10',t('s7')],['11-14',t('s11')]);return a}
 function budStep(){return {k:'bud',q:function(){return t('q_bud',{ex:money0(nice(Math.round((BUD[MODE][0]+BUD[MODE][1])/2)*(FX[CUR]||1.1)))})},o:function(){var a=money0(bLO()),b=money0(bHI());return[['lo',t('b_lo',{a:a})],['mid',t('b_mid',{a:a,b:b})],['hi',t('b_hi',{b:b})],['any',t('b_any')]]}}}
 function buildSteps(){
@@ -99,7 +99,9 @@ function prog(){var f=$('#pbar i'),tt=$('#pnum'),bk=$('#back');if(f)f.style.widt
 function ask(){var s=STEPS[I];prog();busy=true;clearChips();var p=Promise.resolve();
  if(I===0&&!chat.dataset.hi){chat.dataset.hi=1;p=heroShow().then(function(h){return bot(esc(t('hi_'+MODE))).then(function(){if(!h)return;var pb=document.getElementById('pbar');h.className='hero topstrip';pb.parentNode.insertBefore(h,pb.nextSibling);h.querySelectorAll('video').forEach(function(v){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){})});scroll()})}).then(function(){
   if(!GEO.cc)return;return bot(esc(proofLine()))})}
- p.then(function(){return bot(esc(s.q()))}).then(function(){chips(s.o());busy=false})}
+ p.then(function(){if(I===0&&!chat.dataset.named){chat.dataset.named=1;return bot(esc(t('q_name'))).then(function(){NAMEMODE=true;chips([['__noname',t('skip_name')]]);busy=false;return 'stop'})}}).then(function(r){if(r==='stop')return;return bot(esc(s.q())).then(function(){chips(s.o());busy=false})})}
+function cleanName(x){x=(x||'').replace(/^(my name is|i am|i'm|im|me llamo|soy|mi chiamo|sono|ich bin|ich heiße|je m'appelle|je suis)\s+/i,'').trim();var w=x.split(/\s+/)[0]||'';w=w.replace(/[^\p{L}'\-]/gu,'').slice(0,20);return w?w.charAt(0).toUpperCase()+w.slice(1):''}
+function nameDone(n,label){NAMEMODE=false;NAME=n;if(label)me(label);clearChips();busy=true;(n?bot(esc(t('a_name',{n:n}))):Promise.resolve()).then(function(){ask()})}
 function ackFor(k,v){if(k==='occ'||k==='type')return t('a_'+v);if(k==='when'){if(v==='soon')return ZONE?t('a_soon',{a:fmt(addBiz(7)),b:fmt(addBiz(10))}):t('a_soon2');return t('a_'+v)}if(k==='ctry')return null;return null}
 function answer(v,label){if(busy)return;var s=STEPS[I];ANS[s.k]=v;me(label);ev('QuizStep',{step:s.k,value:v});if(!chat.dataset.st){chat.dataset.st=1;ev('QuizStart',{})}
  var ack=ackFor(s.k,v);
@@ -112,6 +114,7 @@ function pickCountry(cc,label){if(busy)return;me(label);CTRYMODE=false;ANS.ctryP
  if(hadCtry&&STEPS[I]&&STEPS[I].k==='ctry'){ANS.ctry=cc;buildSteps();clearChips();busy=true;bot(esc(known?t('a_ctry',{country:cname()}):t('a_ctryX'))).then(function(){I=Math.min(I+1,STEPS.length-1);ask()});return}
  buildSteps();busy=true;bot(esc(known?t('a_ctry',{country:cname()}):t('a_ctryX'))).then(function(){if(!chat.dataset.done)ask();else{busy=false}})}
 opts.addEventListener('click',function(e){var b=e.target.closest('.qr');if(!b)return;var v=b.dataset.v;
+ if(v==='__noname'){nameDone('',b.textContent);return}
  if(v==='__reset'){reset();return}
  if(v==='__coupon'){COUPON=true;ev('QuizCoupon',{});me(b.textContent);clearChips();bot(esc(t('cp_ok'))).then(function(){rebuyLinks();done()});return}
  if(v==='__more'){if(BAG.length){var rs=chat.querySelector('.res');if(rs){rs.scrollIntoView({behavior:'smooth',block:'start'});return}}location.href=MORE();return}
@@ -135,6 +138,7 @@ function helpReply(s){var a=fmt(addBiz(7)),b=fmt(addBiz(10));
  if(/real|legit|trust|scam|review|confiable|estafa|fiable|sicher|vertrauen|arnaque|موثوق|احتيال/i.test(s))return t('h_trust');
  return null}
 form.addEventListener('submit',function(e){e.preventDefault();var x=inp.value.trim();if(!x||busy)return;inp.value='';
+ if(NAMEMODE){var nm=cleanName(x);if(x.length>40||/\?/.test(x)||!nm){me(x);var rr=helpReply(x);bot(esc((rr?rr+' ':'')+t('q_name')));return}nameDone(nm,x);return}
  if(CTRYMODE){var c=parseCtry(x);pickCountry(c||'XX',x);return}
  if(I>=STEPS.length||chat.dataset.done){me(x);var r=helpReply(x);bot(esc(r||t('h_def')));return}
  var s=STEPS[I],v=null;
@@ -171,7 +175,7 @@ var COLL={party:'/collections/party-dresses',winter:'/collections/girls-clothes-
 function MORE(){return MODE==='best'?link(COLL.best):BASE+(MODE==='party'?'party/':'winter/')+location.search}
 function allLink(){return'<a href="'+link(COLL[MODE])+'">'+esc(t('r_all'))+'</a>'}
 function results(){document.body.classList.add('qdone');ev('QuizComplete',ANS);clearChips();busy=true;chat.dataset.done=1;load();
- bot(esc(t('r_think'))).then(function(){return POOL.lists}).then(function(r){return vidScan(r).then(function(){return r})}).then(function(r){
+ bot(esc(NAME?t('r_thinkN',{n:NAME}):t('r_think'))).then(function(){return POOL.lists}).then(function(r){return vidScan(r).then(function(){return r})}).then(function(r){
   if(r.every(function(z){return!z})){return bot(esc(t('r_fail'))+' '+allLink()+'.').then(done)}
   var order=r,re=sizeRe(ANS.size),seen={},seenT={},list=[];
   order.forEach(function(arr,pi){(arr||[]).forEach(function(x){var tk=x.t.toLowerCase();if(seen[x.h]||seenT[tk])return;var fit=x.vs.filter(function(v){return re.test(sizeOf(v,x.p))});if(!fit.length)return;seen[x.h]=1;seenT[tk]=1;list.push({x:x,fit:fit[0],sc:score(x)+(pi===0?1:0)})})});
