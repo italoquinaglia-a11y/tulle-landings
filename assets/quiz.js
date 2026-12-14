@@ -25,11 +25,15 @@ var ANS={},I=0,POOL=null,root=$('#quiz');
 
 function prog(){return'<div class="prog" aria-hidden="true"><i style="width:'+Math.round(I/STEPS.length*100)+'%"></i></div><div class="sans stp">Step '+(I+1)+' of '+STEPS.length+'</div>'}
 function ask(){var s=STEPS[I];
- root.innerHTML=prog()+'<h2>'+s.q+'</h2><p class="sub">'+s.s+'</p><div class="opts">'+s.o.map(function(o){return'<button class="opt-b'+(ANS[s.k]===o[0]?' on':'')+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>'}).join('')+'</div>'+(I>0?'<button class="back" id="back">&larr; Back</button>':'');
+ root.innerHTML=prog()+'<h2>'+s.q+'</h2><p class="sub">'+s.s+'</p><div class="opts">'+s.o.map(function(o){return'<button class="opt-b'+(ANS[s.k]===o[0]?' on':'')+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>'}).join('')+'</div>'+'<div class="peek" id="peek"></div>'+(I>0?'<button class="back" id="back">&larr; Back</button>':'');
+ peek();
  root.querySelectorAll('.opt-b').forEach(function(b){b.addEventListener('click',function(){ANS[s.k]=b.dataset.v;ev('QuizStep',{step:s.k,value:b.dataset.v});if(I===0&&!root.dataset.started){root.dataset.started=1;ev('QuizStart',{})}
   if(I<STEPS.length-1){I++;ask();window.scrollTo({top:0,behavior:'smooth'})}else results()})});
  var bk=$('#back');if(bk)bk.addEventListener('click',function(){I--;ask()});
  if(I===0)load()}
+function peek(){var el=$('#peek');if(!el||!POOL)return;Promise.all([POOL.baby,POOL.party]).then(function(r){var all=[].concat(r[0]||[],r[1]||[]),re=ANS.size?sizeRe(ANS.size):null;
+ var l=all.filter(function(x){return!re||x.vs.some(function(v){return re.test(sizeOf(v,x.p))})}),seen={};l=l.filter(function(x){var k=x.t.toLowerCase();if(seen[k])return false;seen[k]=1;return true});
+ if(!l.length||!$('#peek'))return;el.innerHTML='<div class="sans pk">'+l.length+' dresses ready to ship'+(ANS.size?' in her size':'')+'</div><div class="pk-row">'+l.slice(I*3,I*3+5).map(function(x){return'<img loading="lazy" src="'+img(x.imgs[0],240)+'" alt="">'}).join('')+'</div>'})}
 function sizeOf(v,p){var names=p.options.map(function(o){return o.name.toLowerCase()});var i=names.indexOf('size');var k=i>-1?'option'+(i+1):'option1';return v[k]||v.title}
 function prep(p){var vs=p.variants.filter(function(v){return v.available});if(!vs.length)return null;return{h:p.handle,t:p.title,imgs:p.images.map(function(i){return i.src}),vs:vs,p:p,tags:(p.tags||[]).join(' ')}}
 var EX=/bodysuit|children.s body\b|\bbody\b|\bshoe|boot|sneaker|slipper|cap\b|hat\b|headband|pajama|sock|bag\b/i;
