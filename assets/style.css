@@ -248,3 +248,8 @@ html[dir=rtl] .chat,html[dir=rtl] .opts2,html[dir=rtl] .cform{direction:rtl}html
 #rvtop.geo .fl{width:24px;height:18px;border-radius:2px;box-shadow:none;flex:0 0 auto}
 @media(max-width:700px){#rvtop.geo{padding:8px 10px;min-height:32px;gap:8px}#rvtop.geo span{font-size:10.5px;letter-spacing:.14em}#rvtop.geo .fl{width:20px;height:15px}}
 body.qz[dir=rtl] #rvtop.geo span,html[dir=rtl] #rvtop.geo span{letter-spacing:.04em}
+
+/* v33 sem faixa de pais e sem foto no cabecalho (economiza espaco) */
+#rvtop,#rvtop.geo{display:none!important}
+.chead::before{display:none!important}
+.chead{height:46px!important;padding:0 14px!important}
