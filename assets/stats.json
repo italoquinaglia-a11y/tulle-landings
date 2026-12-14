@@ -1,0 +1,22 @@
+{
+ "asOf": "2026-12-14",
+ "days": 30,
+ "source": "pedidos pagos por pais de entrega, Central de Gestao, 14/11 a 14/12/2026",
+ "orders": {
+  "US": 726,
+  "GB": 321,
+  "IT": 135,
+  "AU": 95,
+  "CA": 81,
+  "IE": 36,
+  "ES": 34,
+  "BE": 28,
+  "CH": 27,
+  "MX": 27,
+  "FR": 25,
+  "AE": 23,
+  "DE": 18,
+  "NL": 18,
+  "PT": 13
+ }
+}
