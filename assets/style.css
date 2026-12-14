@@ -184,3 +184,12 @@ body.qz .bar,body.qz header.top{display:none}
 .chat .res .card .tag{background:#fff;color:#203449;border:1px solid #e6cf9c;font:700 11.5px Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 @media(max-width:700px){.chatwrap{border-radius:0;height:calc(100dvh - 33px);margin:0;box-shadow:none}.hero{height:170px}}
 .chead img{margin-right:6px!important;height:26px!important}.chead div{margin:0 auto 0 0!important}.hero img{object-position:center 45%}
+.hero{height:auto;box-shadow:none;border-radius:0;overflow:visible;background:none}
+.hh2{font:600 17px Georgia,serif;color:#203449;margin:0 2px 8px}
+.hrow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.hv{flex:0 0 138px;scroll-snap-align:start;text-decoration:none;color:#203449;display:flex;flex-direction:column;gap:3px}
+.hv video{width:138px;height:196px;object-fit:cover;border-radius:14px;background:#efe8e1;display:block}
+.hv span{font:13px/1.25 Inter,system-ui,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.hv b{font:700 14px Inter,system-ui,sans-serif}
+.hero{flex:0 0 auto;background:#fff;border-bottom:1px solid #eee7e1;padding:8px 10px}
+.hv{flex:0 0 72px}.hv video{width:72px;height:104px;border-radius:10px}
+.hrow{gap:8px}
