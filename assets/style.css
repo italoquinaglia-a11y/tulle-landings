@@ -241,3 +241,10 @@ html[dir=rtl] .chat,html[dir=rtl] .opts2,html[dir=rtl] .cform{direction:rtl}html
 #rvtop .fl{width:16px;height:12px}
 #rvtop.geo{position:relative;z-index:60}#rvtop .gm{z-index:61}
 #rvtop.geo{overflow:visible}
+
+/* v32 barra escura do topo: bandeira + frete rastreado (sem menu de idioma) */
+#rvtop.geo{display:flex;justify-content:center;align-items:center;gap:10px;background:#1b1511;border:0;color:#f3ead9;padding:9px 12px;min-height:36px;text-align:center;overflow:hidden;position:relative;z-index:1;flex-wrap:nowrap;white-space:nowrap}
+#rvtop.geo span{font:500 12px/1 Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f3ead9;overflow:hidden;text-overflow:ellipsis}
+#rvtop.geo .fl{width:24px;height:18px;border-radius:2px;box-shadow:none;flex:0 0 auto}
+@media(max-width:700px){#rvtop.geo{padding:8px 10px;min-height:32px;gap:8px}#rvtop.geo span{font-size:10.5px;letter-spacing:.14em}#rvtop.geo .fl{width:20px;height:15px}}
+body.qz[dir=rtl] #rvtop.geo span,html[dir=rtl] #rvtop.geo span{letter-spacing:.04em}

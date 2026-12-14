@@ -170,10 +170,9 @@ function reset(){chat.dataset.hold='';document.body.classList.remove('qdone');AN
 var RV=[['Trusted by 100,000+ families in 60+ countries',''],['It was Perfect! My daughter and I are both obsessed with the dress.','Diana R.'],['The dress fits perfectly! It suits my baby\'s fairy theme first birthday party!','Myla V.'],['Excellent experience with customer service and beautiful dresses purchased.','Tolu T.'],['Fast delivery and beautiful combo. Quality is good and colours are like on the pictures.','Marie M.'],['Absolutely Fantastic in Quality and Appearance.','Victoria S.']];
 
 /* ===== faixa de regiao, idioma e textos fixos ===== */
-function renderStrip(){var s=$('#rvtop');if(!s)return;var cc=GEO.cc&&GEO.cc!=='XX'?GEO.cc:null;var cur=LANGS.filter(function(l){return l[0]===LANG})[0];
- s.className='geo';s.innerHTML='<button type="button" class="gc" id="gc" aria-label="'+esc(t('lang'))+'">'+(cc?flag(cc,16):'')+'<span>'+(cc||'')+(cc?' &middot; ':'')+LANG.toUpperCase()+'</span><i>&#9662;</i></button><div class="gm" id="gm" hidden>'+(cc?'<button type="button" data-c="1">'+flag(cc,20)+'<span>'+esc(cname())+' &middot; '+esc(t('chg'))+'</span></button>':'')+LANGS.map(function(l){return'<button type="button" data-l="'+l[0]+'">'+flag(l[2],20)+'<span>'+l[1]+'</span></button>'}).join('')+'</div>';
- $('#gc').addEventListener('click',function(e){e.stopPropagation();var m=$('#gm');m.hidden=!m.hidden});
- $('#gm').addEventListener('click',function(e){var c=e.target.closest('button[data-c]');if(c){$('#gm').hidden=true;askCountry();return}var b=e.target.closest('button[data-l]');if(!b)return;LANGMANUAL=true;try{localStorage.setItem('tl_lang',b.dataset.l)}catch(x){}switchLang(b.dataset.l)});
+function renderStrip(){var s=$('#rvtop');if(!s)return;var cc=GEO.cc&&GEO.cc!=='XX'?GEO.cc:null;
+ var nm=cc?(cc==='US'&&LANG==='en'?'U.S.':cname()):'';
+ s.className='geo';s.innerHTML=(cc?flag(cc,24):'')+'<span>'+esc(cc?t('geobar',{c:nm}):t('geobar0'))+'</span>';
  var tr=$('.trust .txt span');if(tr)tr.textContent=GEO.cc&&GEO.cc!=='XX'?proofLine():t('trust_s')}
 document.addEventListener('click',function(){var m=$('#gm');if(m&&!m.hidden)m.hidden=true});
 function applyLang(l){LANG=l;setLoc();document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
