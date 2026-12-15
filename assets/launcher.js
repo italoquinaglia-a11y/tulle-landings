@@ -46,6 +46,11 @@ var css='.tlh,.tlh *{box-sizing:border-box}'
 +'body .tl-gift .tl-gift__head .tl-gift__av,body .tl-gift .tl-gift__head .tl-gift__who{display:none!important}'
 +'body .tl-gift .tl-gift__thread>.tl-gift__msg--bot:nth-child(2),body .tl-gift .tl-gift__thread>.tl-gift__msg--bot:nth-child(5),body .tl-gift .tl-gift__thread>.tl-gift__msg--bot:nth-child(8){display:none!important}'
 +'body .tl-gift .tl-gift__tap{display:none!important}'
++'.tl-gift__box{position:relative!important}'
++'.tlh__mpanel{position:absolute;left:0;right:0;bottom:0;background:#FAF8F4;display:none;flex-direction:column;z-index:5}'
++'.tlh__mpanel.on{display:flex}'
++'.tlh__mpanel iframe{flex:1 1 auto;width:100%;border:0;background:#FAF8F4;min-height:0}'
++'.tlh__mback{flex:0 0 auto;border:0;border-bottom:1px solid #EFE3D3;background:#FBF4EC;padding:9px 14px;text-align:left;color:#203449;font:600 13px/1.2 "Red Hat Text","DM Sans",system-ui,sans-serif;cursor:pointer}'
 +'.tlh__askbar{flex:0 0 auto;text-align:center;padding:9px 12px 11px;font:400 13px/1.2 "Red Hat Text","DM Sans",system-ui,sans-serif;color:#6b6b6b;background:#FBF4EC;border-top:1px solid #EFE3D3}'
 +'.tlh__askbar button{border:0;background:none;padding:0;margin-left:4px;color:#203449;font:600 13px/1.2 "Red Hat Text","DM Sans",system-ui,sans-serif;text-decoration:underline;cursor:pointer}'
 +'@media (min-width:641px){body .tl-gift .tl-gift__modal{align-items:flex-end!important;justify-content:flex-end!important;padding:16px!important;background:none!important;pointer-events:none!important}'
@@ -110,7 +115,13 @@ function build(){
    var bx=g.querySelector('.tl-gift__box');
    if(MERGE&&bx&&!bx.querySelector('.tlh__askbar')){var bar=el('div','tlh__askbar','Questions?');
     var ab=el('button',null,'Chat with Manu');ab.type='button';
-    ab.addEventListener('click',function(e){e.stopPropagation();gev('tl_gift_ask_manu',{steps:gSteps});var xb=g.querySelector('.tl-gift__x');if(xb)xb.click();setTimeout(open,150)});
+    ab.addEventListener('click',function(e){e.stopPropagation();gev('tl_gift_ask_manu',{steps:gSteps});
+     var pn=bx.querySelector('.tlh__mpanel');
+     if(!pn){pn=el('div','tlh__mpanel');var bb=el('button','tlh__mback','\u2190 Back to my gift');bb.type='button';
+      bb.addEventListener('click',function(ev2){ev2.stopPropagation();pn.classList.remove('on')});
+      var fr=document.createElement('iframe');fr.src=src();fr.title='Chat with Manu\'s assistant';fr.setAttribute('allow','');
+      pn.appendChild(bb);pn.appendChild(fr);bx.appendChild(pn)}
+     var hh=g.querySelector('.tl-gift__head');pn.style.top=(hh?hh.offsetHeight:56)+'px';pn.classList.add('on')});
     bar.appendChild(ab);bx.appendChild(bar)}
    var m1=g.querySelector('.tl-gift__thread>.tl-gift__msg--bot');
    if(m1&&!m1.getAttribute('data-tlh')&&/^\s*Hi! You.ve unlocked 10% OFF/.test(m1.textContent||'')){m1.setAttribute('data-tlh','1');m1.textContent='You\u2019ve unlocked 10% OFF + a surprise gift! \uD83C\uDF81'}
