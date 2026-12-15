@@ -1,4 +1,5 @@
 (function(){
+try{if(window.self!==window.top){var _st=document.createElement('style');_st.textContent='.chead>img:first-of-type{display:none}';document.head.appendChild(_st)}}catch(e){}
 var SHOP='https://tulleluce.com',qs=new URLSearchParams(location.search),S=window.TL_S,LANGS=window.TL_LANGS,MODE=window.TL_MODE||'party',BASE=window.TL_BASE||'../../';
 var NOVID={'womens-childrens-fur-collar-coat':1};
 var BUD={party:[50,80],winter:[35,55],best:[40,65]};
@@ -99,7 +100,7 @@ function prog(){var f=$('#pbar i'),tt=$('#pnum'),bk=$('#back');if(f)f.style.widt
 function ask(){var s=STEPS[I];prog();busy=true;clearChips();var p=Promise.resolve();
  if(I===0&&!chat.dataset.hi){chat.dataset.hi=1;p=heroShow().then(function(h){return bot(esc(t('hi_'+MODE))).then(function(){if(!h)return;var pb=document.getElementById('pbar');h.className='hero topstrip';pb.parentNode.insertBefore(h,pb.nextSibling);h.querySelectorAll('video').forEach(function(v){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){})});scroll()})}).then(function(){
   if(!GEO.cc)return;return bot(esc(proofLine()))})}
- p.then(function(){if(I===0&&!chat.dataset.named){chat.dataset.named=1;return bot(esc(t('q_name'))).then(function(){NAMEMODE=true;chips([['__noname',t('skip_name')]]);busy=false;return 'stop'})}}).then(function(r){if(r==='stop')return;return bot(esc(s.q())).then(function(){chips(s.o());busy=false})})}
+ p.then(function(){if(false&&I===0&&!chat.dataset.named){chat.dataset.named=1;return bot(esc(t('q_name'))).then(function(){NAMEMODE=true;chips([['__noname',t('skip_name')]]);busy=false;return 'stop'})}}).then(function(r){if(r==='stop')return;return bot(esc(s.q())).then(function(){chips(s.o());busy=false})})}
 function cleanName(x){x=(x||'').replace(/^(my name is|i am|i'm|im|me llamo|soy|mi chiamo|sono|ich bin|ich heiße|je m'appelle|je suis)\s+/i,'').trim();var w=x.split(/\s+/)[0]||'';w=w.replace(/[^\p{L}'\-]/gu,'').slice(0,20);return w?w.charAt(0).toUpperCase()+w.slice(1):''}
 function nameDone(n,label){NAMEMODE=false;NAME=n;if(label)me(label);clearChips();busy=true;(n?bot(esc(t('a_name',{n:n}))):Promise.resolve()).then(function(){ask()})}
 function ackFor(k,v){if(k==='occ'||k==='type')return t('a_'+v);if(k==='when'){if(v==='soon')return ZONE?t('a_soon',{a:fmt(addBiz(7)),b:fmt(addBiz(10))}):t('a_soon2');return t('a_'+v)}if(k==='ctry')return null;return null}
