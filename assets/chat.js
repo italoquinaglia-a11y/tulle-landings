@@ -1,5 +1,5 @@
 (function(){
-try{if(window.self!==window.top){var _st=document.createElement('style');_st.textContent='body.qz .chead>img:first-of-type{display:none!important}';document.head.appendChild(_st)}}catch(e){}
+/* logo visivel tambem dentro do iframe (a pagina A nao tem mais cabecalho da loja) */
 var SHOP='https://tulleluce.com',qs=new URLSearchParams(location.search),S=window.TL_S,LANGS=window.TL_LANGS,MODE=window.TL_MODE||'party',BASE=window.TL_BASE||'../../';
 var NOVID={'womens-childrens-fur-collar-coat':1};
 var BUD={party:[50,80],winter:[35,55],best:[40,65]};
