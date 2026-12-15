@@ -55,7 +55,7 @@ function ev(n,d){d=d||{};d.country=GEO.cc||'';d.lang=LANG;d.mode=MODE;send(n,d);
 function link(a){return SHOP+a+'?'+track()}
 
 /* ===== passos ===== */
-var NAME='',NAMEMODE=false,ANS={},I=0,POOL=null,busy=false,CTRYMODE=false,chat=$('#chat'),opts=$('#opts'),form=$('#cform'),inp=$('#cin'),STEPS=[];
+var GIFT=(qs.get('gift')==='1'),GREET='Great choice! Just a few quick questions to find the perfect pieces for you.',NAME='',NAMEMODE=false,ANS={},I=0,POOL=null,busy=false,CTRYMODE=false,chat=$('#chat'),opts=$('#opts'),form=$('#cform'),inp=$('#cin'),STEPS=[];
 function sizeOpts(){var a=[['6-12',t('s6')],['12-18',t('s12')],['18-24',t('s18')],['2-3',t('s2')],['3-6',t('s3')]];if(MODE!=='winter')a.push(['7-10',t('s7')],['11-14',t('s11')]);return a}
 function budStep(){return {k:'bud',q:function(){return t('q_bud',{ex:money0(nice(Math.round((BUD[MODE][0]+BUD[MODE][1])/2)*(FX[CUR]||1.1)))})},o:function(){var a=money0(bLO()),b=money0(bHI());return[['lo',t('b_lo',{a:a})],['mid',t('b_mid',{a:a,b:b})],['hi',t('b_hi',{b:b})],['any',t('b_any')]]}}}
 function buildSteps(){
@@ -76,6 +76,7 @@ function buildSteps(){
   whenS,sizeS,
   {k:'style',q:function(){return t('q_style')},o:function(){return[['sweet',t('o_sweet')],['sparkle',t('o_sparkle')],['classic',t('o_classic')],['any',t('o_any')]]}},
   budStep()]}
+ if(GIFT&&MODE==='general'){STEPS=STEPS.filter(function(z){return z.k!=='menu'&&z.k!=='occ'&&z.k!=='type'});ANS.occ=(/^g(party|xmas|cozy|gift)$/.test(qs.get('occ')||'')?qs.get('occ'):'gparty');ANS.type='any';if(qs.get('who'))ANS.who=qs.get('who')}
  if(!GEO.cc)STEPS.push({k:'ctry',q:function(){return t('q_ctry')},o:function(){return ctryChips()}});
  STEPS.push({k:'zip',q:function(){return t('q_zip',{place:place()||t('o_other')})},o:function(){var l=[['skip',t('skip')]];if(GEO.cc&&GEO.cc!=='XX')l.push(['__ctry',t('notin',{country:cname()})]);return l}})}
 function ctryChips(){return MAINC.map(function(c){return['C:'+c,regionName(c)]}).concat([['C:XX',t('o_other')]])}
@@ -103,7 +104,7 @@ function chips(list){opts.innerHTML=list.map(function(o){return'<button class="q
 function clearChips(){opts.innerHTML='';opts.dataset.on=''}
 function prog(){var f=$('#pbar i'),tt=$('#pnum'),bk=$('#back');if(f)f.style.width=(Math.min(I,5)/5*100)+'%';if(tt)tt.textContent=I<5?t('of',{a:I+1}):(I<STEPS.length?t('almost'):t('done'));if(bk)bk.style.visibility=(I>0&&!chat.dataset.done)?'visible':'hidden'}
 function ask(){var s=STEPS[I];prog();busy=true;clearChips();var p=Promise.resolve();
- if(I===0&&!chat.dataset.hi){chat.dataset.hi=1;p=(MODE==='general'?Promise.resolve(null):heroShow()).then(function(h){return bot(esc(t('hi_'+MODE))).then(function(){if(!h)return;var pb=document.getElementById('pbar');h.className='hero topstrip';pb.parentNode.insertBefore(h,pb.nextSibling);h.querySelectorAll('video').forEach(function(v){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){})});scroll()})}).then(function(){
+ if(I===0&&!chat.dataset.hi){chat.dataset.hi=1;p=(MODE==='general'?Promise.resolve(null):heroShow()).then(function(h){return bot(esc(GIFT?GREET:t('hi_'+MODE))).then(function(){if(!h)return;var pb=document.getElementById('pbar');h.className='hero topstrip';pb.parentNode.insertBefore(h,pb.nextSibling);h.querySelectorAll('video').forEach(function(v){v.muted=true;var q=v.play();if(q&&q.catch)q.catch(function(){})});scroll()})}).then(function(){
   if(!GEO.cc)return;return bot(esc(proofLine()))})}
  p.then(function(){if(false&&I===0&&!chat.dataset.named){chat.dataset.named=1;return bot(esc(t('q_name'))).then(function(){NAMEMODE=true;chips([['__noname',t('skip_name')]]);busy=false;return 'stop'})}}).then(function(r){if(r==='stop')return;return bot(esc(s.q())).then(function(){chips(s.o());busy=false})})}
 function cleanName(x){x=(x||'').replace(/^(my name is|i am|i'm|im|me llamo|soy|mi chiamo|sono|ich bin|ich heiße|je m'appelle|je suis)\s+/i,'').trim();var w=x.split(/\s+/)[0]||'';w=w.replace(/[^\p{L}'\-]/gu,'').slice(0,20);return w?w.charAt(0).toUpperCase()+w.slice(1):''}
@@ -121,6 +122,7 @@ function pickCountry(cc,label){if(busy)return;me(label);CTRYMODE=false;ANS.ctryP
  buildSteps();busy=true;bot(esc(known?t('a_ctry',{country:cname()}):t('a_ctryX'))).then(function(){if(!chat.dataset.done)ask();else{busy=false}})}
 opts.addEventListener('click',function(e){var b=e.target.closest('.qr');if(!b)return;var v=b.dataset.v;
  if(v==='__noname'){nameDone('',b.textContent);return}
+ if(v==='__gift'){me(b.textContent);clearChips();try{parent.postMessage({tl:'gift_claim'},'*')}catch(e){}return}
  if(v==='__reset'){reset();return}
  if(v==='__coupon'){COUPON=true;ev('QuizCoupon',{});me(b.textContent);clearChips();bot(esc(t('cp_ok'))).then(function(){rebuyLinks();done()});return}
  if(v==='__more'){if(BAG.length){var rs=chat.querySelector('.res');if(rs){rs.scrollIntoView({behavior:'smooth',block:'start'});return}}if(MODE==='general'){window.open(MORE(),'_top')}else location.href=MORE();return}
@@ -234,7 +236,8 @@ function addBag(it){BAG.push(it);var tot=BAG.reduce(function(a,b){return a+parse
  var html='<div class="bagbox"><b>'+esc(t('bag'))+'</b>'+BAG.map(function(b){return'<div class="bl"><span>'+esc(b.t)+'<small>'+esc(b.sz)+'</small></span><em>'+money(b.pr)+'</em></div>'}).join('')+'<div class="bl tot"><span>'+esc(t('sub'))+'</span><em>'+money(tot)+'</em></div><div class="bq">&#9733;&#9733;&#9733;&#9733;&#9733; &ldquo;'+esc(rv[0])+'&rdquo; <small>'+esc(rv[1])+'</small></div><div class="bn">'+esc(ZONE?t('bag_note'):t('bag_note2'))+'</div><a class="buy go" href="'+buy(BAG.map(function(b){return b.id}))+'">'+esc(t('go'))+'</a></div>';
  clearChips();busy=true;delete chat.dataset.hold;bot(esc(t('bag_add'))).then(function(){return bot(html,'wide')}).then(function(tt){var a=tt.querySelector('.go');if(a)a.addEventListener('click',function(){a.textContent=t('opening');ev('QuizCheckout',{n:BAG.length})});busy=false;chips([['__more',t(MODE==='party'?'more':'more2')],['__reset',t('reset')]]);scroll();setTimeout(function(){var g=tt.querySelector('.go');if(g)g.scrollIntoView({behavior:'smooth',block:'center'})},450)})}
 function rebuyLinks(){chat.querySelectorAll('a.buy').forEach(function(a){var h=a.getAttribute('href')||'';if(h.indexOf('/cart/')>-1&&h.indexOf('discount=')<0)a.setAttribute('href',h+(h.indexOf('?')>-1?'&':'?')+'discount=WELCOME10')})}
-function done(){busy=false;var c=[['__more',t(MODE==='party'?'seemore':MODE==='winter'?'seemore_w':'seemore_b')],['__reset',t('reset')]];if(false&&!COUPON&&chat.querySelector('.res'))c.unshift(['__coupon',t('cp_btn')]);chips(c);scroll()}
+function done(){if(GIFT&&!chat.dataset.gdone){chat.dataset.gdone=1;busy=true;ev('GiftReady',{});bot(esc('Your gifts are ready: 10% OFF + a surprise gift \uD83C\uDF81')).then(function(){busy=false;chips([['__gift','\uD83C\uDF81 Claim my gifts']])});return}
+ busy=false;var c=[['__more',t(MODE==='party'?'seemore':MODE==='winter'?'seemore_w':'seemore_b')],['__reset',t('reset')]];if(false&&!COUPON&&chat.querySelector('.res'))c.unshift(['__coupon',t('cp_btn')]);chips(c);scroll()}
 function reset(){BAG.length=0;chat.dataset.hold='';document.body.classList.remove('qdone');ANS={};I=0;chat.innerHTML='';chat.dataset.hi='';chat.dataset.done='';chat.dataset.st='';CTRYMODE=false;buildSteps();ask()}
 var RV=[['Trusted by 100,000+ families in 60+ countries',''],['It was Perfect! My daughter and I are both obsessed with the dress.','Diana R.'],['The dress fits perfectly! It suits my baby\'s fairy theme first birthday party!','Myla V.'],['Excellent experience with customer service and beautiful dresses purchased.','Tolu T.'],['Fast delivery and beautiful combo. Quality is good and colours are like on the pictures.','Marie M.'],['Absolutely Fantastic in Quality and Appearance.','Victoria S.']];
 

@@ -100,6 +100,18 @@ function build(){
  function gel(){return document.querySelector('.tl-gift')}
  function giftActive(){var g=gel();if(!g)return false;var m=g.querySelector('.tl-gift__modal'),f=g.querySelector('.tl-gift__fab');
   return !!((m&&!m.hidden)||(f&&getComputedStyle(f).display!=='none'))}
+
+ function mpanel(bx,url,back){var g=gel(),pn=bx.querySelector('.tlh__mpanel'+(back?'.tlh__free':'.tlh__gq'));
+  if(!pn){pn=el('div','tlh__mpanel'+(back?' tlh__free':' tlh__gq'));
+   if(back){var bb=el('button','tlh__mback','\u2190 Back to my gift');bb.type='button';bb.addEventListener('click',function(ev2){ev2.stopPropagation();pn.classList.remove('on')});pn.appendChild(bb)}
+   var fr=document.createElement('iframe');fr.src=url;fr.title='Chat with Manu\'s assistant';fr.setAttribute('allow','');pn.appendChild(fr);bx.appendChild(pn)}
+  var hh=g&&g.querySelector('.tl-gift__head');pn.style.top=(hh?hh.offsetHeight:56)+'px';pn.classList.add('on');return pn}
+ var gAns=[];
+ function gUrl(){var u=src().replace(/\/chat\/[a-z]+\//,'/chat/general/'),w=(gAns[1]||'').toLowerCase(),o=/christmas/.test(w)?'gxmas':/winter|coat|knit/.test(w)?'gcozy':'gparty';
+  return u+(u.indexOf('?')>-1?'&':'?')+'gift=1&occ='+o+'&who='+encodeURIComponent((gAns[0]||'').slice(0,20))}
+ window.addEventListener('message',function(e){var d=e.data;if(!d||d.tl!=='gift_claim')return;
+  var g=gel();if(!g)return;var q=g.querySelector('.tlh__gq');if(q)q.classList.remove('on');gev('tl_gift_claim');
+  var pr=g.querySelector('.tl-gift__present:not(.is-open)');if(pr)try{pr.click()}catch(x){}});
  function sync(){var a=giftActive();
   if(MERGE)root.classList.toggle('tlh--merged',a);
   var g=gel();if(!g)return;
@@ -115,13 +127,7 @@ function build(){
    var bx=g.querySelector('.tl-gift__box');
    if(MERGE&&bx&&!bx.querySelector('.tlh__askbar')){var bar=el('div','tlh__askbar','Questions?');
     var ab=el('button',null,'Chat with Manu');ab.type='button';
-    ab.addEventListener('click',function(e){e.stopPropagation();gev('tl_gift_ask_manu',{steps:gSteps});
-     var pn=bx.querySelector('.tlh__mpanel');
-     if(!pn){pn=el('div','tlh__mpanel');var bb=el('button','tlh__mback','\u2190 Back to my gift');bb.type='button';
-      bb.addEventListener('click',function(ev2){ev2.stopPropagation();pn.classList.remove('on')});
-      var fr=document.createElement('iframe');fr.src=src();fr.title='Chat with Manu\'s assistant';fr.setAttribute('allow','');
-      pn.appendChild(bb);pn.appendChild(fr);bx.appendChild(pn)}
-     var hh=g.querySelector('.tl-gift__head');pn.style.top=(hh?hh.offsetHeight:56)+'px';pn.classList.add('on')});
+    ab.addEventListener('click',function(e){e.stopPropagation();gev('tl_gift_ask_manu',{steps:gSteps});mpanel(bx,src(),true)});
     bar.appendChild(ab);bx.appendChild(bar)}
    var m1=g.querySelector('.tl-gift__thread>.tl-gift__msg--bot');
    if(m1&&!m1.getAttribute('data-tlh')&&/^\s*Hi! You.ve unlocked 10% OFF/.test(m1.textContent||'')){m1.setAttribute('data-tlh','1');m1.textContent='You\u2019ve unlocked 10% OFF + a surprise gift! \uD83C\uDF81'}
@@ -131,7 +137,8 @@ function build(){
  }
  document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('.tl-gift__chip');
   if(!t)return;gSteps++;gev('tl_gift_answer',{step:gSteps,answer:(t.textContent||'').trim().slice(0,30)});
-  if(gSteps===2&&!gDone){gDone=true;gev('tl_gift_done')}},true);
+  gAns.push((t.textContent||'').trim());
+  if(gSteps===2&&!gDone){gDone=true;gev('tl_gift_done');setTimeout(function(){var g=gel(),bx=g&&g.querySelector('.tl-gift__box');if(bx){gev('tl_gift_quiz_start');mpanel(bx,gUrl(),false)}},350)}},true);
  try{new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','style','class']})}catch(e){}
  setInterval(sync,1000);setTimeout(sync,300);
  window.tlHelpOpen=open;
