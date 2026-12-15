@@ -1,0 +1,72 @@
+/* Tulle Luce: botao "Need help choosing?" (canto direito) que abre o chat da Manu numa janela.
+   Carregado pelo tema com 1 linha. Nada daqui mexe no resto do site.
+   Desligar: ENABLED=false (continua visivel so com ?tlchat=1). */
+(function(){
+var ENABLED=true;
+var HOST='https://chat.tulleluce.com';
+try{
+ if(window.top!==window)return;
+ if(window.Shopify&&Shopify.designMode)return;
+ var qs=new URLSearchParams(location.search);
+ if(qs.get('tlchat')==='1'){try{sessionStorage.setItem('tl_help_preview','1')}catch(e){}}
+ if(qs.get('tlchat')==='0'){try{sessionStorage.removeItem('tl_help_preview')}catch(e){}}
+ var preview=false;try{preview=sessionStorage.getItem('tl_help_preview')==='1'}catch(e){}
+ if(!ENABLED&&!preview)return;
+ var p=location.pathname;
+ if(/^\/(cart|checkouts?|account|password|challenge)(\/|$)/.test(p)||/\/(orders|checkouts)\//.test(p))return;
+ if(window.__tlHelp)return;window.__tlHelp=1;
+}catch(e){return}
+
+var PARTY=/^\/collections\/party-dresses(\/|$)/.test(location.pathname);
+var MODE=PARTY?'party':'general';
+
+var css='.tlh,.tlh *{box-sizing:border-box}'
++'.tlh{font-family:"Red Hat Text","DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}'
++'.tlh__fab{position:fixed;right:16px;bottom:16px;z-index:2147481000;display:flex;align-items:center;gap:10px;height:52px;padding:0 18px 0 6px;border:0;border-radius:999px;background:#203449;color:#fff;font:600 15px/1 "Red Hat Text","DM Sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .15s,opacity .3s;opacity:0;transform:translateY(8px)}'
++'.tlh__fab.on{opacity:1;transform:none}.tlh__fab:hover{transform:translateY(-1px)}.tlh__fab:focus-visible{outline:3px solid #C9A45C;outline-offset:2px}'
++'.tlh__av{position:relative;flex:0 0 40px;width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid #C9A45C;background:#fff}.tlh__av img{width:100%;height:100%;object-fit:cover;display:block}'
++'.tlh__dot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#2fb344;border:2px solid #203449}'
++'.tlh__av{overflow:visible}.tlh__av img{border-radius:50%}'
++'.tlh__tip{position:fixed;right:16px;bottom:78px;z-index:2147481000;max-width:250px;background:#fff;color:#203449;border:1px solid #E8DCC5;border-radius:14px 14px 4px 14px;padding:11px 32px 11px 14px;font-size:14px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}'
++'.tlh__tip.on{opacity:1;transform:none}.tlh__tip b{font-weight:600}'
++'.tlh__tipx{position:absolute;top:2px;right:2px;width:28px;height:28px;border:0;background:none;color:#7a7a7a;font-size:18px;line-height:1;cursor:pointer}'
++'.tlh__box{position:fixed;right:16px;bottom:16px;z-index:2147481500;width:384px;height:min(640px,calc(100vh - 32px));background:#FAF8F4;border-radius:18px;overflow:hidden;box-shadow:0 12px 48px rgba(0,0,0,.32);display:none}'
++'.tlh__box.on{display:block}.tlh__box iframe{width:100%;height:100%;border:0;display:block;background:#FAF8F4}'
++'.tlh__x{position:absolute;top:6px;right:8px;z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#203449;font-size:26px;line-height:1;cursor:pointer}.tlh__x:focus-visible{outline:3px solid #C9A45C}'
++'@media (max-width:640px){.tlh__fab{height:48px;font-size:14px;right:12px;bottom:12px;padding-right:14px}.tlh__tip{right:12px;bottom:70px}'
++'.tlh__box{right:0;bottom:0;left:0;top:0;width:100%;height:100%;border-radius:0}}'
++'@media (prefers-reduced-motion:reduce){.tlh__fab,.tlh__tip{transition:none}}';
+
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
+function ev(n,d){try{if(window.fbq)window.fbq('trackCustom',n,d||{})}catch(e){}try{(window.dataLayer=window.dataLayer||[]).push({event:n,help_chat:d||{}})}catch(e){}}
+function src(){var q=new URLSearchParams(),k=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid','ttclid'],has=false;
+ k.forEach(function(x){var v=new URLSearchParams(location.search).get(x);if(v){q.set(x,v);has=true}});
+ if(!has){q.set('utm_source','site');q.set('utm_medium','widget');q.set('utm_campaign','help_chat');q.set('utm_content','help_'+MODE)}
+ q.set('from',location.pathname.slice(0,80));return HOST+'/chat/'+MODE+'/?'+q.toString()}
+
+function build(){
+ var st=el('style',null,css);document.head.appendChild(st);
+ var root=el('div','tlh');
+ var fab=el('button','tlh__fab','<span class="tlh__av"><img src="'+HOST+'/assets/manu.jpg" alt="" width="40" height="40"><i class="tlh__dot"></i></span><span>Need help choosing?</span>');
+ fab.type='button';fab.setAttribute('aria-haspopup','dialog');fab.setAttribute('aria-label','Need help choosing? Chat with Manu\'s assistant');
+ var tip=el('div','tlh__tip','<b>Can\'t find it?</b> Ask Manu\'s assistant, we\'ll help you find the right one.<button type="button" class="tlh__tipx" aria-label="Close">&times;</button>');
+ tip.setAttribute('role','status');
+ var box=el('div','tlh__box');box.setAttribute('role','dialog');box.setAttribute('aria-label','Chat with Manu\'s assistant');
+ var x=el('button','tlh__x','&times;');x.type='button';x.setAttribute('aria-label','Close chat');
+ box.appendChild(x);root.appendChild(fab);root.appendChild(tip);root.appendChild(box);document.body.appendChild(root);
+ var frame=null,tipShown=false,tipDone=false;
+ try{tipDone=sessionStorage.getItem('tl_help_tip')==='1'}catch(e){}
+ function hideTip(){tip.classList.remove('on');tipDone=true;try{sessionStorage.setItem('tl_help_tip','1')}catch(e){}setTimeout(function(){tip.style.display='none'},400)}
+ function open(){if(!frame){frame=document.createElement('iframe');frame.src=src();frame.title='Chat with Manu\'s assistant';frame.setAttribute('allow','');box.appendChild(frame)}
+  box.classList.add('on');fab.style.display='none';hideTip();ev('HelpChatOpen',{mode:MODE,path:location.pathname});x.focus()}
+ function close(){box.classList.remove('on');fab.style.display='';ev('HelpChatClose',{mode:MODE});fab.focus()}
+ fab.addEventListener('click',open);tip.addEventListener('click',function(e){if(e.target.classList.contains('tlh__tipx')){hideTip();return}open()});
+ x.addEventListener('click',close);
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('on'))close()});
+ setTimeout(function(){fab.classList.add('on');ev('HelpChatShow',{mode:MODE})},1200);
+ if(tipDone){tip.style.display='none'}
+ else{var t=setTimeout(showTip,PARTY?10000:14000);function showTip(){if(tipShown||tipDone||box.classList.contains('on'))return;tipShown=true;tip.classList.add('on');setTimeout(function(){if(tip.classList.contains('on'))hideTip()},12000)}}
+ window.tlHelpOpen=open;
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+})();
