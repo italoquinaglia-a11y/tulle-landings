@@ -1,8 +1,12 @@
 /* Tulle Luce: botao "Need help choosing?" (canto direito) que abre o chat da Manu numa janela.
    Carregado pelo tema com 1 linha. Nada daqui mexe no resto do site.
-   Desligar: ENABLED=false (continua visivel so com ?tlchat=1). */
+   Desligar: ENABLED=false (continua visivel so com ?tlchat=1).
+   15/12/2026: botao unico. MERGE=true esconde o botao da Manu enquanto o botao do presente (10% + gift) estiver ativo;
+   a Manu vira uma opcao dentro do chat do presente. Voltar ao jeito anterior (dois botoes): MERGE=false.
+   Medicao (GA4 + Meta + dataLayer): tl_gift_show, tl_gift_open, tl_gift_answer, tl_gift_done, tl_gift_close, tl_gift_ask_manu. */
 (function(){
 var ENABLED=true;
+var MERGE=true;
 var HOST='https://chat.tulleluce.com';
 try{
  if(window.top!==window)return;
@@ -35,6 +39,8 @@ var css='.tlh,.tlh *{box-sizing:border-box}'
 +'.tlh__x{position:absolute;top:6px;right:8px;z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#203449;font-size:26px;line-height:1;cursor:pointer}.tlh__x:focus-visible{outline:3px solid #C9A45C}'
 +'@media (max-width:640px){.tlh__fab{height:48px;font-size:14px;right:12px;bottom:12px;padding-right:14px}.tlh__tip{right:12px;bottom:70px}'
 +'.tlh__box{right:0;bottom:0;left:0;top:0;width:100%;height:100%;border-radius:0}}'
++'.tlh--merged .tlh__fab,.tlh--merged .tlh__tip{display:none!important}'
++'.tlh__ask{border:.8px solid #203449;background:#fff;color:#203449;border-radius:999px;padding:8px 16px;font:600 14px "Red Hat Text",sans-serif;cursor:pointer}'
 +'@media (prefers-reduced-motion:reduce){.tlh__fab,.tlh__tip{transition:none}}';
 
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
@@ -43,6 +49,11 @@ function src(){var q=new URLSearchParams(),k=['utm_source','utm_medium','utm_cam
  k.forEach(function(x){var v=new URLSearchParams(location.search).get(x);if(v){q.set(x,v);has=true}});
  if(!has){q.set('utm_source','site');q.set('utm_medium','widget');q.set('utm_campaign','help_chat');q.set('utm_content','help_'+MODE)}
  q.set('from',location.pathname.slice(0,80));return HOST+'/chat/'+MODE+'/?'+q.toString()}
+
+function gev(n,d){d=d||{};d.merged=MERGE;d.path=location.pathname.slice(0,60);
+ try{if(window.gtag)window.gtag('event',n,d)}catch(e){}
+ try{if(window.fbq)window.fbq('trackCustom',n,d)}catch(e){}
+ try{(window.dataLayer=window.dataLayer||[]).push({event:n,tl_gift:d})}catch(e){}}
 
 function build(){
  var st=el('style',null,css);document.head.appendChild(st);
@@ -66,6 +77,32 @@ function build(){
  setTimeout(function(){fab.classList.add('on');ev('HelpChatShow',{mode:MODE})},1200);
  if(tipDone){tip.style.display='none'}
  else{var t=setTimeout(showTip,PARTY?10000:14000);function showTip(){if(tipShown||tipDone||box.classList.contains('on'))return;tipShown=true;tip.classList.add('on');setTimeout(function(){if(tip.classList.contains('on'))hideTip()},12000)}}
+
+ /* ---- botao unico + medicao do presente ---- */
+ var gShown=false,gOpened=false,gSteps=0,gDone=false;
+ function gel(){return document.querySelector('.tl-gift')}
+ function giftActive(){var g=gel();if(!g)return false;var m=g.querySelector('.tl-gift__modal'),f=g.querySelector('.tl-gift__fab');
+  return !!((m&&!m.hidden)||(f&&getComputedStyle(f).display!=='none'))}
+ function sync(){var a=giftActive();
+  if(MERGE)root.classList.toggle('tlh--merged',a);
+  var g=gel();if(!g)return;
+  var f=g.querySelector('.tl-gift__fab');
+  if(a&&!gShown&&f&&getComputedStyle(f).display!=='none'){gShown=true;gev('tl_gift_show')}
+  var m=g.querySelector('.tl-gift__modal');
+  if(m&&!m.hidden&&!gOpened){gOpened=true;gev('tl_gift_open')}
+  if(m&&m.hidden&&gOpened){gOpened=false;if(!gDone)gev('tl_gift_close',{steps:gSteps})}
+  /* opcao "Ask Manu" dentro do chat do presente */
+  if(MERGE&&m&&!m.hidden){var cs=g.querySelectorAll('.tl-gift__chips');
+   for(var i=0;i<cs.length;i++){var c=cs[i];if(c.querySelector('.tlh__ask'))continue;
+    var b=el('button','tlh__ask','\uD83D\uDCAC Ask Manu');b.type='button';
+    b.addEventListener('click',function(e){e.stopPropagation();gev('tl_gift_ask_manu',{steps:gSteps});var xb=g.querySelector('.tl-gift__x');if(xb)xb.click();setTimeout(open,150)});
+    c.appendChild(b)}}
+ }
+ document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('.tl-gift__chip');
+  if(!t)return;gSteps++;gev('tl_gift_answer',{step:gSteps,answer:(t.textContent||'').trim().slice(0,30)});
+  if(gSteps===2&&!gDone){gDone=true;gev('tl_gift_done')}},true);
+ try{new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','style','class']})}catch(e){}
+ setInterval(sync,1000);setTimeout(sync,300);
  window.tlHelpOpen=open;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
