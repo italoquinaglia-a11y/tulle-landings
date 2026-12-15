@@ -289,3 +289,5 @@ body.qz .trust{background:#203449}
 .hero.topstrip{display:block;flex:0 0 auto;background:#fff;border:0;border-bottom:1px solid #eee7e1;padding:8px 10px;overflow:visible}.hero.topstrip .hrow{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch}.hero.topstrip .hv{flex:0 0 72px}.hero.topstrip .hv video{width:72px;height:100px;object-fit:cover;border-radius:10px;display:block}
 #hflag{width:22px;height:16px;border-radius:3px;object-fit:cover;margin:0 0 0 2px!important;box-shadow:0 0 0 1px rgba(32,52,73,.15);flex:0 0 auto}
 .chead #hflag{height:15px!important;width:21px!important;max-height:15px!important;margin:0 0 0 7px!important;border-radius:3px}
+
+body.qz #hflag{display:none!important}

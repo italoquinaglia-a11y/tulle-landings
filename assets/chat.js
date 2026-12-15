@@ -140,12 +140,20 @@ function gMenu(k,label){if(busy)return;me(label);clearChips();busy=true;SEARCHMO
  var key=k==='size'?'h_size':k==='ship'?'h_ship':'h_ret';
  var txt=k==='ship'&&!ZONE?t('h_ship2'):t(key);
  bot(esc(txt)).then(function(){gMenuChips()})}
-function searchProducts(x){busy=true;me(x);clearChips();var u=SHOP+'/search/suggest.json?q='+encodeURIComponent(x)+'&resources[type]=product&resources[limit]=4&resources[options][unavailable_products]=hide&country='+COUNTRY;
- return jget(u).then(function(j){var r=((j.resources||{}).results||{}).products||[];return r.filter(function(p){return p.available!==false})}).catch(function(){return null}).then(function(r){
+var SYN={gown:'dress',dresses:'dress',jacket:'coat',coats:'coat',jackets:'coat',xmas:'christmas',sets:'set',outfits:'outfit',pajamas:'pajama',shoes:'shoe',boots:'boot'};
+var STOP=/^(a|an|the|for|and|or|my|me|to|of|in|with|some|any|i|want|need|looking|find|show|please|do|you|have|girl|girls|baby|kid|kids|child|childrens|children|s)$/;
+function searchProducts(x){busy=true;me(x);clearChips();load();
+ var toks=x.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,' ').split(/\s+/).filter(function(w){return w&&!STOP.test(w)}).map(function(w){return SYN[w]||w});
+ var g=POOL.g;
+ return Promise.all([g.party,g.xmas,g.win,g.knit,g.baby]).then(function(r){var all=merge(r),out=[];
+  if(toks.length){all.forEach(function(it){var tx=(it.t+' '+it.tags).toLowerCase(),n=0;toks.forEach(function(w){if(tx.indexOf(w)>-1)n++});if(n)out.push({it:it,n:n,v:VID[it.h]?1:0})});
+   var full=out.filter(function(o){return o.n===toks.length});out=full.length?full:out.filter(function(o){return o.n>=Math.ceil(toks.length/2)&&toks.length>1});
+   out.sort(function(a,b){return b.n-a.n||b.v-a.v})}
+  return out.slice(0,4).map(function(o){return o.it})}).catch(function(){return null}).then(function(r){
   ev('ChatSearch',{q:x.slice(0,60),n:r?r.length:-1});
   if(!r||!r.length){return bot(t('g_none',{a:link('/pages/contact')})).then(function(){SEARCHMODE=true;busy=false;gMenuChips()})}
-  var html='<div class="res">'+r.map(function(p){var h=(p.url||'').split('?')[0].split('/products/')[1]||'';var im=p.featured_image&&p.featured_image.url||p.image||'';var pr=p.price?money(p.price):'';
-   return'<article class="card"><a class="ph" href="'+pageUrl(h)+'" target="_blank" rel="noopener"><img src="'+esc(img(im,600))+'" alt="'+esc(p.title)+'"></a><div class="info"><h3>'+esc(p.title)+'</h3><div class="price">'+pr+'</div><a class="buy" href="'+pageUrl(h)+'" target="_blank" rel="noopener">'+esc(t('g_view'))+'</a></div></article>'}).join('')+'</div>';
+  var html='<div class="res">'+r.map(function(it){var pr=Math.min.apply(null,it.vs.map(function(v){return parseFloat(v.price)}));
+   return'<article class="card"><a class="ph" href="'+pageUrl(it.h)+'" target="_blank" rel="noopener"><img src="'+esc(img(it.imgs[0],600))+'" alt="'+esc(it.t)+'"></a><div class="info"><h3>'+esc(it.t)+'</h3><div class="price">'+money(pr)+'</div><a class="buy" href="'+pageUrl(it.h)+'" target="_blank" rel="noopener">'+esc(t('g_view'))+'</a></div></article>'}).join('')+'</div>';
   return bot(esc(t('g_found'))).then(function(){return bot(html,'wide')}).then(function(){SEARCHMODE=true;busy=false;gMenuChips()})})}
 
 /* ===== texto digitado ===== */
@@ -186,7 +194,7 @@ function colAll(c,pages){var ps=[];for(var i=1;i<=pages;i++)ps.push(colp(c,i));r
 function merge(r){var seen={},out=[];r.forEach(function(a){(a||[]).forEach(function(x){if(!seen[x.h]){seen[x.h]=1;out.push(x)}})});return out}
 function load(){if(POOL)return;POOL={};
  if(MODE==='party'){POOL.party=colAll('party-dresses',2);POOL.baby=colAll('dress-baby-0-24-months',1);POOL.hero=POOL.party;POOL.lists=Promise.all([POOL.party,POOL.baby])}
- else if(MODE==='general'){POOL.g={party:colAll('party-dresses',2),win:colAll('girls-clothes-0-3-years-winter',1),knit:colAll('knitted-wear',1),xmas:colAll('christmas',1)};POOL.hero=POOL.g.party;POOL.lists=Promise.all([POOL.g.party,POOL.g.xmas,POOL.g.win,POOL.g.knit]).then(function(r){return{all:r}}).then(function(o){return o.all})}
+ else if(MODE==='general'){POOL.g={party:colAll('party-dresses',2),win:colAll('girls-clothes-0-3-years-winter',1),knit:colAll('knitted-wear',1),xmas:colAll('christmas',1),baby:colAll('dress-baby-0-24-months',1)};POOL.hero=POOL.g.party;POOL.lists=Promise.all([POOL.g.party,POOL.g.xmas,POOL.g.win,POOL.g.knit]).then(function(r){return{all:r}}).then(function(o){return o.all})}
  else if(MODE==='winter'){POOL.win=Promise.all([colAll('girls-clothes-0-3-years-winter',1),colAll('knitted-wear',1)]).then(merge);POOL.hero=POOL.win;POOL.lists=POOL.win.then(function(l){return[l]})}
  else{POOL.best=Promise.all([colAll('girls-clothes-0-3-years-winter',1),colAll('knitted-wear',1),colAll('party-dresses',2),colAll('christmas',1)]).then(function(r){var all=merge(r),map={};all.forEach(function(x){map[nt(x.t)]=x});var out=[];BEST.forEach(function(tt,i){var x=map[nt(tt)];if(x){x.rank=i;out.push(x)}});return out});POOL.hero=POOL.best;POOL.lists=POOL.best.then(function(l){return[l]})}}
 function sizeRe(k){return k==='6-12'?/^(6-12|6-9|9-12)|\b(6-12|6-9|9-12) ?m/i:k==='12-18'?/12-18/i:k==='18-24'?/18-24/i:k==='2-3'?/^(2-3|24-36)/i:k==='7-10'?/^(6-7|6-8|7-8|7-9|7-10|8-9|8-10|9-10|7 |8 |9 |10 )/i:k==='11-14'?/^(10-11|10-12|11-12|11-13|11-14|12-13|12-14|13-14|11 |12 |13 |14 )/i:/^(3-4|4-5|5-6|3 |4 |5 |6 |36-48|48-60)/i}
