@@ -85,7 +85,9 @@ function build(){
   var hd=g.querySelector('.tl-gift__head');
   if(hd&&!hd.querySelector('.tlh__glogo')){var im=document.createElement('img');im.className='tlh__glogo';im.alt='TulleLuce';im.src=logoSrc();hd.insertBefore(im,hd.firstChild)}
   var th=g.querySelector('.tl-gift__thread'),card=th&&th.querySelector('.tl-gift__msg--card');
-  if(card&&!th.querySelector('.tlh__offer')){
+  var ex=th&&th.querySelector('.tlh__offer');
+  if(ex&&ex!==th.lastElementChild){th.appendChild(ex);setTimeout(function(){try{th.scrollTop=th.scrollHeight}catch(e){}},50)}
+  if(card&&!ex){
    var o=el('div','tl-gift__msg tl-gift__msg--bot tlh__offer','<p>Want help finding the perfect look? I can help you choose.</p>');
    var b=el('button',null,'<img src="'+HOST+'/assets/manu.jpg" alt="">Chat with Manu');b.type='button';
    b.addEventListener('click',function(e){e.stopPropagation();ev('HelpChatFromGift',{mode:MODE});open()});
