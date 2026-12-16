@@ -3,7 +3,7 @@
    Desligar: ENABLED=false (continua visivel so com ?tlchat=1). */
 (function(){
 var ENABLED=true;
-var FAB=false; /* 16/12: sem botao da Manu no site; a Manu aparece dentro do pop-up do presente (logo + oferta no fim). FAB=true volta o botao. */
+var FAB=false; /* 16/12: pop-up do presente (botao e janela) no canto DIREITO. sem botao da Manu no site; a Manu aparece dentro do pop-up do presente (logo + oferta no fim). FAB=true volta o botao. */
 var HOST='https://chat.tulleluce.com';
 try{
  if(window.top!==window)return;
@@ -79,6 +79,10 @@ function build(){
  var gcss='.tl-gift .tl-gift__head .tl-gift__av,.tl-gift .tl-gift__head .tl-gift__who{display:none!important}'
  +'.tlh__glogo{display:block;margin-right:auto;height:26px;width:auto;max-width:190px;filter:brightness(0) invert(1)}'
  +'.tlh__offer p{margin:0 0 10px}.tlh__offer button{display:inline-flex;align-items:center;gap:8px;border:1px solid #203449;background:#fff;color:#203449;border-radius:999px;padding:8px 14px 8px 6px;font:600 14px/1 "Red Hat Text","DM Sans",system-ui,sans-serif;cursor:pointer}'
+ +'body .tl-gift .tl-gift__fab{left:auto!important;right:16px!important}'
+ +'@media (max-width:640px){body .tl-gift .tl-gift__fab{right:12px!important;bottom:12px!important}}'
+ +'@media (min-width:641px){body .tl-gift .tl-gift__modal{align-items:flex-end!important;justify-content:flex-end!important;padding:16px!important}'
+ +'body .tl-gift .tl-gift__box{max-height:calc(100vh - 32px)!important}}'
  +'.tlh__offer img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid #C9A45C}';
  document.head.appendChild(el('style',null,gcss));
  function gsync(){var g=document.querySelector('.tl-gift');if(!g)return;var m=g.querySelector('.tl-gift__modal');if(!m||m.hidden)return;
