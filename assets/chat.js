@@ -67,7 +67,12 @@ function jget(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.sta
 var SID=(function(){try{var x=sessionStorage.getItem('tl_sid');if(!x){x=Math.random().toString(36).slice(2,10)+Date.now().toString(36);sessionStorage.setItem('tl_sid',x)}return x}catch(e){return 'na'+Date.now().toString(36)}})();
 var COLLECT=window.TL_COLLECT||'';
 function send(n,d){try{var o={sid:SID,e:n,t:Date.now(),f:'chat',u:qs.get('utm_source')||'',c:qs.get('utm_campaign')||'',x:qs.get('utm_content')||'',cc:GEO.cc||'',l:LANG,d:d};var b=JSON.stringify(o);if(COLLECT&&navigator.sendBeacon)navigator.sendBeacon(COLLECT,b)}catch(e){}}
-function ev(n,d){d=d||{};d.country=GEO.cc||'';d.lang=LANG;d.mode=MODE;send(n,d);try{if(window.fbq)window.fbq('trackCustom',n,d)}catch(e){}try{(window.dataLayer=window.dataLayer||[]).push({event:n,quiz:d})}catch(e){}}
+/* 16/12: passos do chat contados na Central (uma vez por sessao, sem dado pessoal) */
+var FUNIL='https://central-gestao-teste.italoquinaglia.workers.dev/api/publico/funil-site/tulle-luce';
+var FSID=(function(){var q=qs.get('fsid')||'';if(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(q))return q;try{var s=sessionStorage.getItem('tl_fsid');if(!s){s=crypto.randomUUID();sessionStorage.setItem('tl_fsid',s)}return s}catch(e){try{return crypto.randomUUID()}catch(e2){return null}}})();
+function fz(e,v){if(KIDS||!FSID)return;try{var o={id:FSID,e:e};if(v)o.v=String(v).slice(0,40);fetch(FUNIL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o),keepalive:true,mode:'cors'}).catch(function(){})}catch(x){}}
+function fmap(n,d){if(n==='QuizStep'){if(d.step==='occ')fz('chat_ocasiao',d.value);else if(d.step==='size')fz('chat_tamanho')}else if(n==='QuizComplete')fz('chat_resultado');else if(n==='QuizAddToBag')fz('chat_sacola');else if(n==='QuizCheckout')fz('chat_checkout');else if(n==='ChatSearch')fz('chat_digitou')}
+function ev(n,d){d=d||{};try{fmap(n,d)}catch(x){}d.country=GEO.cc||'';d.lang=LANG;d.mode=MODE;send(n,d);try{if(window.fbq)window.fbq('trackCustom',n,d)}catch(e){}try{(window.dataLayer=window.dataLayer||[]).push({event:n,quiz:d})}catch(e){}}
 function link(a){return SHOP+a+'?'+track()}
 
 /* ===== passos ===== */
@@ -287,4 +292,5 @@ function init(){
   if(langOK(ql)){LANG=ql;LANGMANUAL=true}else if(sl&&langOK(sl)){LANG=sl;LANGMANUAL=true}else LANG=pickLang(GEO.cc);
   applyLang(LANG);buildSteps();load();ask()})}
 init();
+fz('chat_inicio');
 })();

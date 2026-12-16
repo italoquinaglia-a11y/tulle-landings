@@ -43,6 +43,11 @@ var css='.tlh,.tlh *{box-sizing:border-box}'
 +'@media (max-width:640px){html.tlh-open,html.tlh-open body{overflow:hidden!important}}'
 +'@media (prefers-reduced-motion:reduce){.tlh__fab,.tlh__tip{transition:none}}';
 
+/* 16/12: passos do pop-up contados na Central (uma vez por sessao, sem dado pessoal). Tulle apenas. */
+var FUNIL='https://central-gestao-teste.italoquinaglia.workers.dev/api/publico/funil-site/tulle-luce';
+var FSID=(function(){try{var s=sessionStorage.getItem('tl_fsid');if(!s){s=crypto.randomUUID();sessionStorage.setItem('tl_fsid',s)}return s}catch(e){try{return crypto.randomUUID()}catch(e2){return null}}})();
+var FEITO={};
+function fz(e,v,rep){if(KIDS||!FSID)return;if(!rep&&FEITO[e])return;FEITO[e]=1;try{var o={id:FSID,e:e};if(v)o.v=String(v).replace(/[^\p{L}0-9 .,\/+()-]/gu,'').trim().slice(0,40);fetch(FUNIL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o),keepalive:true,mode:'cors'}).catch(function(){})}catch(x){}}
 function pbar(show){try{var w=document.getElementById('PBarNextFrameWrapper');if(!w)return;if(show){w.style.display='';if(w.showPopover&&!w.matches(':popover-open'))w.showPopover()}else{if(w.hidePopover&&w.matches(':popover-open'))w.hidePopover();w.style.display='none'}}catch(e){}}
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 function ev(n,d){try{if(window.fbq)window.fbq('trackCustom',n,d||{})}catch(e){}try{(window.dataLayer=window.dataLayer||[]).push({event:n,help_chat:d||{}})}catch(e){}}
@@ -105,9 +110,15 @@ function build(){
    gb.appendChild(ub);th.insertBefore(gb,th.firstChild)}
   /* a conversa da Manu continua AQUI EMBAIXO, na mesma conversa */
   var inl=th.querySelector('.tlh__inl');
-  if(!inl){inl=el('div','tlh__inl');var fr=document.createElement('iframe');fr.src=src()+'&embed=1';fr.title='Chat';fr.setAttribute('allow','');inl.appendChild(fr);th.appendChild(inl)}
+  if(!inl){inl=el('div','tlh__inl');var fr=document.createElement('iframe');fr.src=src()+'&embed=1'+(FSID?'&fsid='+FSID:'');fr.title='Chat';fr.setAttribute('allow','');inl.appendChild(fr);th.appendChild(inl)}
   setTimeout(function(){var gb2=th.querySelector('.tlh__gbar');inl.style.height=Math.max(380,th.clientHeight-(gb2?gb2.offsetHeight:0)-12)+'px';try{th.scrollTo({top:inl.offsetTop-(gb2?gb2.offsetHeight:0)-6,behavior:'smooth'})}catch(e){th.scrollTop=inl.offsetTop}},120)}
- function gsync(){var g=document.querySelector('.tl-gift');if(!g)return;var m=g.querySelector('.tl-gift__modal');if(!m||m.hidden)return;
+ var gResp=0;
+ document.addEventListener('click',function(e){var t=e.target&&e.target.closest;if(!t)return;
+  var c=e.target.closest('.tl-gift__chip');if(c){gResp++;fz(gResp===1?'pop_resp1':'pop_resp2',(c.textContent||'').trim())}
+  if(e.target.closest('.tl-gift__present'))fz('pop_caixa');
+  if(e.target.closest('.tl-gift__cta')||e.target.closest('.tlh__gbar button'))fz('pop_usar');
+  if(e.target.closest('.tl-gift__x'))fz('pop_fechou')},true);
+ function gsync(){var g=document.querySelector('.tl-gift');if(!g)return;var gf=g.querySelector('.tl-gift__fab');if(!g.hidden&&gf&&getComputedStyle(gf).display!=='none')fz('pop_botao');var m=g.querySelector('.tl-gift__modal');if(!m||m.hidden)return;fz('pop_aberto');
   var hd=g.querySelector('.tl-gift__head');
   if(hd&&!hd.querySelector('.tlh__glogo')){var im=document.createElement('img');im.className='tlh__glogo';im.alt='TulleLuce';im.src=logoSrc();hd.insertBefore(im,hd.firstChild)}
   var th=g.querySelector('.tl-gift__thread'),card=th&&th.querySelector('.tl-gift__msg--card');
@@ -116,8 +127,8 @@ function build(){
   if(card&&!ex){
    var o=el('div','tl-gift__msg tl-gift__msg--bot tlh__offer','<p>Want help finding the perfect look? I can help you choose.</p>');
    var b=el('button',null,KIDS?'<img src="https://clickidstore.com/cdn/shop/files/Click-kids-sem-fundo-02_2.png" alt="" style="object-fit:contain;background:#fff">Chat with us':'<img src="'+HOST+'/assets/manu.jpg" alt="">Chat with Manu');b.type='button';
-   b.addEventListener('click',function(e){e.stopPropagation();ev('HelpChatFromGift',{mode:MODE});inGift(g)});
-   o.appendChild(b);th.appendChild(o);setTimeout(function(){try{th.scrollTop=th.scrollHeight}catch(e){}},50);ev('HelpChatOfferShow',{mode:MODE})}
+   b.addEventListener('click',function(e){e.stopPropagation();ev('HelpChatFromGift',{mode:MODE});fz('pop_manu');inGift(g)});
+   o.appendChild(b);th.appendChild(o);setTimeout(function(){try{th.scrollTop=th.scrollHeight}catch(e){}},50);ev('HelpChatOfferShow',{mode:MODE});fz('pop_oferta')}
  }
  try{new MutationObserver(gsync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})}catch(e){}
  setTimeout(gsync,300);
