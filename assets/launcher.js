@@ -5,6 +5,7 @@
 var ENABLED=true;
 var FAB=false; /* 16/12: pop-up do presente (botao e janela) no canto DIREITO. sem botao da Manu no site; a Manu aparece dentro do pop-up do presente (logo + oferta no fim). FAB=true volta o botao. */
 var HOST='https://chat.tulleluce.com';
+var KIDS=/(^|\.)clickidstore\.com$/.test(location.hostname); /* 16/12: mesma logica na Click Kids, com o chat da Kids */
 try{
  if(window.top!==window)return;
  if(window.Shopify&&Shopify.designMode)return;
@@ -48,7 +49,7 @@ function ev(n,d){try{if(window.fbq)window.fbq('trackCustom',n,d||{})}catch(e){}t
 function src(){var q=new URLSearchParams(),k=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid','ttclid'],has=false;
  k.forEach(function(x){var v=new URLSearchParams(location.search).get(x);if(v){q.set(x,v);has=true}});
  if(!has){q.set('utm_source','site');q.set('utm_medium','widget');q.set('utm_campaign','help_chat');q.set('utm_content','help_'+MODE)}
- q.set('from',location.pathname.slice(0,80));return HOST+'/chat/'+MODE+'/?'+q.toString()}
+ q.set('from',location.pathname.slice(0,80));return HOST+'/chat/'+(KIDS?'kids':MODE)+'/?'+q.toString()}
 
 function build(){
  if(!FAB&&!preview)css+='.tlh__fab,.tlh__tip{display:none!important}';
@@ -93,7 +94,7 @@ function build(){
   if(ex&&ex!==th.lastElementChild){th.appendChild(ex);setTimeout(function(){try{th.scrollTop=th.scrollHeight}catch(e){}},50)}
   if(card&&!ex){
    var o=el('div','tl-gift__msg tl-gift__msg--bot tlh__offer','<p>Want help finding the perfect look? I can help you choose.</p>');
-   var b=el('button',null,'<img src="'+HOST+'/assets/manu.jpg" alt="">Chat with Manu');b.type='button';
+   var b=el('button',null,KIDS?'<img src="https://clickidstore.com/cdn/shop/files/Click-kids-sem-fundo-02_2.png" alt="" style="object-fit:contain;background:#fff">Chat with us':'<img src="'+HOST+'/assets/manu.jpg" alt="">Chat with Manu');b.type='button';
    b.addEventListener('click',function(e){e.stopPropagation();ev('HelpChatFromGift',{mode:MODE});open()});
    o.appendChild(b);th.appendChild(o);setTimeout(function(){try{th.scrollTop=th.scrollHeight}catch(e){}},50);ev('HelpChatOfferShow',{mode:MODE})}
  }

@@ -1,6 +1,21 @@
 (function(){
 /* logo visivel tambem dentro do iframe (a pagina A nao tem mais cabecalho da loja) */
 var SHOP='https://tulleluce.com',qs=new URLSearchParams(location.search),S=window.TL_S,LANGS=window.TL_LANGS,MODE=window.TL_MODE||'party',BASE=window.TL_BASE||'../../';
+/* 16/12: loja Click Kids (mesmo chat, produtos e carrinho da clickidstore.com). Nada de numeros/avaliacoes da Tulle. */
+var KIDS=(window.TL_STORE||qs.get('store'))==='kids';
+var KMAP={'dress-baby-0-24-months':'todlers-girls','girls-clothes-0-3-years-winter':'winter-girls-clothes','knitted-wear':'girls-clothes','christmas':'natal'};
+
+if(KIDS){SHOP='https://clickidstore.com';
+ var KS={hi_party:"Hi, I'm the Click Kids virtual assistant. Let's find her party dress in about a minute.",
+  hi_winter:"Hi, I'm the Click Kids virtual assistant. Let's find something warm and adorable for her in about a minute.",
+  hi_general:"Hi, I'm the Click Kids virtual assistant. Ask me anything, or tap an option below.",
+  hi_best:"Hi, I'm the Click Kids virtual assistant. I'll show you some favorites in her size.",
+  hi:"Hi, I'm the Click Kids virtual assistant. I'll help you find the perfect outfit in about a minute.",
+  proofG:'Secure checkout and tracked orders.',h_trust:'Every order comes with a tracking link, and our team is here to help before and after you buy.',
+  trust_s:'',revs_s:'',geobar:'Shipping to {c}',geobar0:'Worldwide shipping'};
+ Object.keys(S).forEach(function(L){var o=S[L];Object.keys(o).forEach(function(k){if(typeof o[k]==='string'){o[k]=o[k].replace(/Tulle\s?Luce/gi,'Click Kids')}});
+  Object.keys(KS).forEach(function(k){if(L==='en'||/Manu|100[.,\s ]?000/.test(o[k]||''))o[k]=KS[k]})});
+}
 var NOVID={'womens-childrens-fur-collar-coat':1};
 var BUD={party:[50,80],winter:[35,55],best:[40,65],general:[40,65]};
 var BEST=["Children's Fur Collar Coat","Children's Party Dress with Flowers","Pink Girls' Party Dress with Flowers","Children's Party Dress Flowers Puffant","Girls’ Christmas Plaid Outfit","Pink Feathered Party Dress for Girls","Red Children's Set with Bows","Enchanted Garden  Children's Party Dress","Shiny Sequin Party Dress","Green Party Dress with Wings","Enchanted Flower Party Dress","Shiny Children's Party Dress","Children's Dress with Bow and Puff Sleeves","Puffy Butterfly Children's Party Dress","Enchanted Garden Green Children's Party Dress","Long Floral Party Dress for Girls","Children's Bright Flowers Dress","Children's Knit Set with Flowers and Bows","Girls' Winter Infant Set Pelinhas and Palazzo","Children's Butterfly Sequin Party Dress","Gold Sequined Party Dress for Girls + Bow","Girls' Knitted Floral Set","Children's Sequin Party Dress","Bright Pink Children's Party Dress","Children's Party Dress Flowers","Blue Sparkly Feathered Party Dress","Children's Dress with Bow and Feathers","Children's Plush Pompom Bunny Coat","Children's Pink Party Dress with Flowers","Dress with Embroidered Blouse and Ruffle","Floral Embroidered Party Dress","Girls' Party Dress with Flowers"];
@@ -22,7 +37,7 @@ function pickLang(cc){var bl=(navigator.languages&&navigator.languages[0]||navig
  if(langOK(bl))return bl;if(cc&&CLANG[cc])return CLANG[cc];return 'en'}
 function regionName(cc,lang){try{return new Intl.DisplayNames([lang||LANG],{type:'region'}).of(cc)||cc}catch(e){return cc}}
 function hFlag(cc){try{var l=document.querySelector('.chead>img');if(!l||!cc||!/^[A-Za-z]{2}$/.test(cc))return;var f=document.getElementById('hflag');if(!f){f=document.createElement('img');f.id='hflag';f.alt='';l.insertAdjacentElement('afterend',f)}f.src='https://flagcdn.com/48x36/'+cc.toLowerCase()+'.png'}catch(e){}}
-function setRegion(cc){hFlag(cc);GEO.cc=cc;CUR=CURMAP[cc]||'USD';COUNTRY=CURMAP[cc]?cc:'US';ZONE=(cc==='US'||cc==='CA'||cc==='AU'||EUROPE.indexOf(cc)>-1);setLoc()}
+function setRegion(cc){hFlag(cc);GEO.cc=cc;CUR=CURMAP[cc]||'USD';COUNTRY=CURMAP[cc]?cc:'US';ZONE=!KIDS&&(cc==='US'||cc==='CA'||cc==='AU'||EUROPE.indexOf(cc)>-1);setLoc()}
 function setLoc(){var m={en:'en-US',es:'es-ES',it:'it-IT',de:'de-DE',fr:'fr-FR',ar:'ar-u-nu-latn'};LOC=m[LANG];if(LANG==='en'){LOC=({GB:'en-GB',AU:'en-AU',CA:'en-CA',IE:'en-IE'})[GEO.cc]||'en-US'}}
 function t(k,v){var s=(S[LANG]&&S[LANG][k]!=null)?S[LANG][k]:S.en[k];if(s==null)s=k;if(v)Object.keys(v).forEach(function(x){s=s.split('{'+x+'}').join(v[x])});return s}
 function cname(){return GEO.cc&&GEO.cc!=='XX'?regionName(GEO.cc):''}
@@ -89,7 +104,7 @@ var KW={tulle:/tulle|princess|ball|puffy|fluffy|tutu|gauze|mesh|sparkle|sequin/i
 
 /* ===== chat ===== */
 function scroll(){if(chat.dataset.hold)return;var go=function(){chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'})};requestAnimationFrame(go);setTimeout(go,300);setTimeout(go,900)}
-var AV='<span class="av"><img src="'+BASE+'assets/manu.jpg" alt=""></span>';
+var AV=KIDS?'<span class="av" style="background:#fff"><img src="https://clickidstore.com/cdn/shop/files/Click-kids-sem-fundo-02_2.png" alt="" style="object-fit:contain;padding:3px"></span>':'<span class="av"><img src="'+BASE+'assets/manu.jpg" alt=""></span>';
 function setStatus(x,on){var e=$('#cstat');if(e){e.textContent=x;e.className=on?'on':''}}
 function bot(html,cls){return new Promise(function(res){var plain=html.replace(/<[^>]+>/g,'');var d=cls==='wide'?350:Math.min(500+plain.length*16,1900);
  var row=document.createElement('div');row.className='row';row.innerHTML=(cls==='wide'?'':AV)+'<div class="msg bot typing"><i></i><i></i><i></i></div>';chat.appendChild(row);setStatus(t('typing'),1);scroll();
@@ -189,7 +204,7 @@ form.addEventListener('submit',function(e){e.preventDefault();var x=inp.value.tr
 var EX=/bodysuit|\bbody\b|\bshoe|boot|sneaker|slipper|cap\b|hat\b|headband|pajama|sock|bag\b/i;
 function sizeOf(v,p){var names=p.options.map(function(o){return o.name.toLowerCase()});var i=names.findIndex(function(n){return /size/.test(n)});var k=i>-1?'option'+(i+1):'option1';return v[k]||v.title}
 function prep(p){var vs=p.variants.filter(function(v){return v.available});if(!vs.length)return null;return{h:p.handle,t:p.title,imgs:p.images.map(function(i){return i.src}),vs:vs,p:p,tags:(p.tags||[]).join(' ')}}
-function colp(c,pg){return jget(SHOP+'/collections/'+c+'/products.json?limit=250&page='+pg+'&country='+COUNTRY).then(function(j){return j.products}).catch(function(){return[]})}
+function colp(c,pg){if(KIDS&&KMAP[c])c=KMAP[c];return jget(SHOP+'/collections/'+c+'/products.json?limit=250&page='+pg+'&country='+COUNTRY).then(function(j){return j.products}).catch(function(){return[]})}
 function colAll(c,pages){var ps=[];for(var i=1;i<=pages;i++)ps.push(colp(c,i));return Promise.all(ps).then(function(r){return[].concat.apply([],r).map(prep).filter(Boolean).filter(function(x){return!EX.test(x.t)})}).catch(function(){return null})}
 function merge(r){var seen={},out=[];r.forEach(function(a){(a||[]).forEach(function(x){if(!seen[x.h]){seen[x.h]=1;out.push(x)}})});return out}
 function load(){if(POOL)return;POOL={};
@@ -231,7 +246,7 @@ function results(){document.body.classList.add('qdone');ev('QuizComplete',ANS);c
 var BAG=[];
 function addBag(it){BAG.push(it);var tot=BAG.reduce(function(a,b){return a+parseFloat(b.pr||0)},0);
  var rv=RV[1+(BAG.length%(RV.length-1))];
- var html='<div class="bagbox"><b>'+esc(t('bag'))+'</b>'+BAG.map(function(b){return'<div class="bl"><span>'+esc(b.t)+'<small>'+esc(b.sz)+'</small></span><em>'+money(b.pr)+'</em></div>'}).join('')+'<div class="bl tot"><span>'+esc(t('sub'))+'</span><em>'+money(tot)+'</em></div><div class="bq">&#9733;&#9733;&#9733;&#9733;&#9733; &ldquo;'+esc(rv[0])+'&rdquo; <small>'+esc(rv[1])+'</small></div><div class="bn">'+esc(ZONE?t('bag_note'):t('bag_note2'))+'</div><a class="buy go" href="'+buy(BAG.map(function(b){return b.id}))+'">'+esc(t('go'))+'</a></div>';
+ var html='<div class="bagbox"><b>'+esc(t('bag'))+'</b>'+BAG.map(function(b){return'<div class="bl"><span>'+esc(b.t)+'<small>'+esc(b.sz)+'</small></span><em>'+money(b.pr)+'</em></div>'}).join('')+'<div class="bl tot"><span>'+esc(t('sub'))+'</span><em>'+money(tot)+'</em></div>'+(KIDS?'':'<div class="bq">&#9733;&#9733;&#9733;&#9733;&#9733; &ldquo;'+esc(rv[0])+'&rdquo; <small>'+esc(rv[1])+'</small></div>')+'<div class="bn">'+esc(ZONE?t('bag_note'):t('bag_note2'))+'</div><a class="buy go" href="'+buy(BAG.map(function(b){return b.id}))+'">'+esc(t('go'))+'</a></div>';
  clearChips();busy=true;delete chat.dataset.hold;bot(esc(t('bag_add'))).then(function(){return bot(html,'wide')}).then(function(tt){var a=tt.querySelector('.go');if(a)a.addEventListener('click',function(){a.textContent=t('opening');ev('QuizCheckout',{n:BAG.length})});busy=false;chips([['__more',t(MODE==='party'?'more':'more2')],['__reset',t('reset')]]);scroll();setTimeout(function(){var g=tt.querySelector('.go');if(g)g.scrollIntoView({behavior:'smooth',block:'center'})},450)})}
 function rebuyLinks(){chat.querySelectorAll('a.buy').forEach(function(a){var h=a.getAttribute('href')||'';if(h.indexOf('/cart/')>-1&&h.indexOf('discount=')<0)a.setAttribute('href',h+(h.indexOf('?')>-1?'&':'?')+'discount=WELCOME10')})}
 function done(){busy=false;var c=[['__more',t(MODE==='party'?'seemore':MODE==='winter'?'seemore_w':'seemore_b')],['__reset',t('reset')]];if(false&&!COUPON&&chat.querySelector('.res'))c.unshift(['__coupon',t('cp_btn')]);chips(c);scroll()}
@@ -260,7 +275,7 @@ function getGeo(){return new Promise(function(res){
  try{var c=JSON.parse(sessionStorage.getItem('tl_geo')||'null');if(c&&c.cc){res(c);return}}catch(e){}
  var fin=false,tm=setTimeout(function(){if(!fin){fin=true;res(null)}},1800);
  fetch('https://get.geojs.io/v1/ip/geo.json').then(function(r){return r.json()}).then(function(j){if(fin)return;fin=true;clearTimeout(tm);if(j&&/^[A-Z]{2}$/.test(j.country_code||'')){var o={cc:j.country_code,city:j.city||null};try{sessionStorage.setItem('tl_geo',JSON.stringify(o))}catch(e){}res(o)}else res(null)}).catch(function(){if(!fin){fin=true;clearTimeout(tm);res(null)}})})}
-function getStats(){return fetch(BASE+'assets/stats.json?v=1').then(function(r){return r.json()}).catch(function(){return null})}
+function getStats(){if(KIDS)return Promise.resolve(null);return fetch(BASE+'assets/stats.json?v=1').then(function(r){return r.json()}).catch(function(){return null})}
 function init(){
  document.querySelectorAll('a[data-shop]').forEach(function(a){a.href=SHOP+a.getAttribute('data-shop')+'?'+track()});
  Promise.all([getGeo(),getStats()]).then(function(r){var g=r[0];STATS=r[1];
