@@ -87,8 +87,8 @@ function build(){
  +'body .tl-gift .tl-gift__box{max-height:calc(100vh - 32px)!important}}'
  +'.tl-gift__box{position:relative!important}'
  +'@media (max-width:640px){.tl-gift__box.tlh-m{height:100dvh!important;max-height:100dvh!important;border-radius:0!important}}'
- +'.tlh__inl{width:100%;margin:6px 0 0;border-radius:14px;overflow:hidden;background:#FAF8F4;border:1px solid #EFE3D3}.tlh__inl iframe{display:block;width:100%;height:100%;border:0;background:#FAF8F4}'
- +'.tlh__gbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;justify-content:space-between;margin:-2px 0 8px;padding:8px 10px;background:#FFF7EE;border:1px solid #EFD9BF;border-radius:12px;font:500 12.5px/1.3 "Red Hat Text","DM Sans",system-ui,sans-serif;color:#203449;box-shadow:0 2px 8px rgba(0,0,0,.06)}'
+ +'.tlh__inl{flex:0 0 auto;width:100%;margin:6px 0 0;border-radius:14px;overflow:hidden;background:#FAF8F4;border:1px solid #EFE3D3}.tlh__inl iframe{display:block;width:100%;height:100%;border:0;background:#FAF8F4}'
+ +'.tlh__gbar{flex:0 0 auto;position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;justify-content:space-between;margin:-2px 0 8px;padding:8px 10px;background:#FFF7EE;border:1px solid #EFD9BF;border-radius:12px;font:500 12.5px/1.3 "Red Hat Text","DM Sans",system-ui,sans-serif;color:#203449;box-shadow:0 2px 8px rgba(0,0,0,.06)}'
  +'.tlh__gbar b{font-weight:700}.tlh__gbar button{flex:0 0 auto;border:0;border-radius:999px;background:#111;color:#fff;padding:7px 12px;font:600 12px/1 "Red Hat Text","DM Sans",system-ui,sans-serif;cursor:pointer}'
  +'.tlh__offer img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid #C9A45C}';
  document.head.appendChild(el('style',null,gcss));
