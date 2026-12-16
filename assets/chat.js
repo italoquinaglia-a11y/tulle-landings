@@ -3,6 +3,7 @@
 var SHOP='https://tulleluce.com',qs=new URLSearchParams(location.search),S=window.TL_S,LANGS=window.TL_LANGS,MODE=window.TL_MODE||'party',BASE=window.TL_BASE||'../../';
 /* 16/12: loja Click Kids (mesmo chat, produtos e carrinho da clickidstore.com). Nada de numeros/avaliacoes da Tulle. */
 var KIDS=(window.TL_STORE||qs.get('store'))==='kids';
+if(qs.get('embed')==='1'){try{var es=document.createElement('style');es.textContent='.chead,#rvtop,.top,.bar,footer{display:none!important}';document.head.appendChild(es)}catch(e){}}
 var KMAP={'dress-baby-0-24-months':'todlers-girls','girls-clothes-0-3-years-winter':'winter-girls-clothes','knitted-wear':'girls-clothes','christmas':'natal'};
 
 if(KIDS){SHOP='https://clickidstore.com';
