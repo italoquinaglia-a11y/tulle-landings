@@ -2,7 +2,8 @@
    Carregado pelo tema com 1 linha. Nada daqui mexe no resto do site.
    Desligar: ENABLED=false (continua visivel so com ?tlchat=1). */
 (function(){
-var ENABLED=false;
+var ENABLED=true;
+var FAB=false; /* 16/12: sem botao da Manu no site; a Manu aparece dentro do pop-up do presente (logo + oferta no fim). FAB=true volta o botao. */
 var HOST='https://chat.tulleluce.com';
 try{
  if(window.top!==window)return;
@@ -50,6 +51,7 @@ function src(){var q=new URLSearchParams(),k=['utm_source','utm_medium','utm_cam
  q.set('from',location.pathname.slice(0,80));return HOST+'/chat/'+MODE+'/?'+q.toString()}
 
 function build(){
+ if(!FAB&&!preview)css+='.tlh__fab,.tlh__tip{display:none!important}';
  var st=el('style',null,css);document.head.appendChild(st);
  var root=el('div','tlh');
  var fab=el('button','tlh__fab','<span class="tlh__av"><img src="'+HOST+'/assets/manu.jpg" alt="" width="40" height="40"><i class="tlh__dot"></i></span><span class="tlh__lbl1">Need help choosing?</span><span class="tlh__lbl2">Help?</span>');
@@ -71,6 +73,26 @@ function build(){
  setTimeout(function(){fab.classList.add('on');ev('HelpChatShow',{mode:MODE})},1200);
  if(tipDone){tip.style.display='none'}
  else{var t=setTimeout(showTip,PARTY?10000:14000);function showTip(){if(tipShown||tipDone||box.classList.contains('on'))return;tipShown=true;tip.classList.add('on');setTimeout(function(){if(tip.classList.contains('on'))hideTip()},12000)}}
+ /* ---- pop-up do presente: logo da marca + oferta da Manu no fim ---- */
+ var LOGO_FALLBACK='https://www.tulleluce.com/cdn/shop/files/04-SEM-FUNDO_1_c30521e8-e215-446e-93d8-09add032d117.png?v=1756908152&width=300';
+ function logoSrc(){try{var l=document.querySelector('header img');if(l&&(l.currentSrc||l.src))return l.currentSrc||l.src}catch(e){}return LOGO_FALLBACK}
+ var gcss='.tl-gift .tl-gift__head .tl-gift__av,.tl-gift .tl-gift__head .tl-gift__who{display:none!important}'
+ +'.tlh__glogo{display:block;margin-right:auto;height:26px;width:auto;max-width:190px;filter:brightness(0) invert(1)}'
+ +'.tlh__offer p{margin:0 0 10px}.tlh__offer button{display:inline-flex;align-items:center;gap:8px;border:1px solid #203449;background:#fff;color:#203449;border-radius:999px;padding:8px 14px 8px 6px;font:600 14px/1 "Red Hat Text","DM Sans",system-ui,sans-serif;cursor:pointer}'
+ +'.tlh__offer img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid #C9A45C}';
+ document.head.appendChild(el('style',null,gcss));
+ function gsync(){var g=document.querySelector('.tl-gift');if(!g)return;var m=g.querySelector('.tl-gift__modal');if(!m||m.hidden)return;
+  var hd=g.querySelector('.tl-gift__head');
+  if(hd&&!hd.querySelector('.tlh__glogo')){var im=document.createElement('img');im.className='tlh__glogo';im.alt='TulleLuce';im.src=logoSrc();hd.insertBefore(im,hd.firstChild)}
+  var th=g.querySelector('.tl-gift__thread'),card=th&&th.querySelector('.tl-gift__msg--card');
+  if(card&&!th.querySelector('.tlh__offer')){
+   var o=el('div','tl-gift__msg tl-gift__msg--bot tlh__offer','<p>Want help finding the perfect look? I can help you choose.</p>');
+   var b=el('button',null,'<img src="'+HOST+'/assets/manu.jpg" alt="">Chat with Manu');b.type='button';
+   b.addEventListener('click',function(e){e.stopPropagation();ev('HelpChatFromGift',{mode:MODE});open()});
+   o.appendChild(b);th.appendChild(o);setTimeout(function(){try{th.scrollTop=th.scrollHeight}catch(e){}},50);ev('HelpChatOfferShow',{mode:MODE})}
+ }
+ try{new MutationObserver(gsync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})}catch(e){}
+ setTimeout(gsync,300);
  window.tlHelpOpen=open;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
