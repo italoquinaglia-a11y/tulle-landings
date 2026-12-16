@@ -2,7 +2,7 @@
    Carregado pelo tema com 1 linha. Nada daqui mexe no resto do site.
    Desligar: ENABLED=false (continua visivel so com ?tlchat=1). */
 (function(){
-var ENABLED=true;
+var ENABLED=false;
 var HOST='https://chat.tulleluce.com';
 try{
  if(window.top!==window)return;
