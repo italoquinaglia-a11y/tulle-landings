@@ -52,12 +52,13 @@ function src(){var q=new URLSearchParams(),k=['utm_source','utm_medium','utm_cam
  q.set('from',location.pathname.slice(0,80));return HOST+'/chat/'+(KIDS?'kids':MODE)+'/?'+q.toString()}
 
 function build(){
- if(!FAB&&!preview)css+='.tlh__fab,.tlh__tip{display:none!important}';
+ var giftOn=(function(){var g=document.querySelector('.tl-gift');return !!(g&&!g.hidden)})();
+ if(!FAB&&!preview&&!(KIDS&&!giftOn))css+='.tlh__fab,.tlh__tip{display:none!important}';
  var st=el('style',null,css);document.head.appendChild(st);
  var root=el('div','tlh');
- var fab=el('button','tlh__fab','<span class="tlh__av"><img src="'+HOST+'/assets/manu.jpg" alt="" width="40" height="40"><i class="tlh__dot"></i></span><span class="tlh__lbl1">Need help choosing?</span><span class="tlh__lbl2">Help?</span>');
+ var fab=el('button','tlh__fab','<span class="tlh__av"><img src="'+(KIDS?'https://clickidstore.com/cdn/shop/files/Click-kids-sem-fundo-02_2.png':HOST+'/assets/manu.jpg')+'" alt="" width="40" height="40"'+(KIDS?' style="object-fit:contain;padding:3px"':'')+'><i class="tlh__dot"></i></span><span class="tlh__lbl1">Need help choosing?</span><span class="tlh__lbl2">Help?</span>');
  fab.type='button';fab.setAttribute('aria-haspopup','dialog');fab.setAttribute('aria-label','Need help choosing? Chat with Manu\'s assistant');
- var tip=el('div','tlh__tip','<b>Can\'t find it?</b> Ask Manu\'s assistant, we\'ll help you find the right one.<button type="button" class="tlh__tipx" aria-label="Close">&times;</button>');
+ var tip=el('div','tlh__tip',(KIDS?'<b>Can\'t find it?</b> Ask our assistant, we\'ll help you find the right one.':'<b>Can\'t find it?</b> Ask Manu\'s assistant, we\'ll help you find the right one.')+'<button type="button" class="tlh__tipx" aria-label="Close">&times;</button>');
  tip.setAttribute('role','status');
  var box=el('div','tlh__box');box.setAttribute('role','dialog');box.setAttribute('aria-label','Chat with Manu\'s assistant');
  var x=el('button','tlh__x','&times;');x.type='button';x.setAttribute('aria-label','Close chat');
