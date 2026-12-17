@@ -19,7 +19,10 @@ function drawerOpen(){try{var t=document.querySelector('.Vtl-CartDrawerHeader__T
 ready(function(){
  var st=document.createElement('style');
  st.textContent='.tl-fab-off{opacity:0!important;pointer-events:none!important;transition:opacity .15s!important}'
- +'button.tl-adding{cursor:progress!important;opacity:.85}';
+ +'button.tl-adding{cursor:progress!important;opacity:.85}'
+ +'body .tl-gift .tl-gift__fab{left:auto!important;right:16px!important;background:#203449!important;color:#fff!important}'
+ +'@media (max-width:640px){body .tl-gift .tl-gift__fab{right:12px!important;bottom:12px!important}}'
+ +'body .tl-gift .tl-gift__head{background:#203449!important}'; /* 16/12: no /cart o launcher nao roda; presente sempre a direita e azul da marca */
  document.head.appendChild(st);
  /* ---- B ---- */
  var BUY='product-form [name=add],.shopify-payment-button,variant-radios fieldset,variant-selects fieldset,variant-selects .product-form__input,variant-radios .product-form__input,.product-form__quantity,quantity-input,.product-form__input--pill,.product-form__input--swatch,[class*=size-guide],[class*=size_guide],[class*=sizeguide],.product__info-container .tl-express,.tl-offer';
