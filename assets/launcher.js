@@ -1,3 +1,73 @@
+/* 16/12 noite (relatorio Clarity Tulle, itens B e C). Bloco separado: roda so em tulleluce.com.
+   B: o botao do presente (e o da Manu) fica invisivel so enquanto estiver EM CIMA de cor, tamanho,
+      quantidade, Add to cart, botao de pagar ou do carrinho lateral aberto. Saiu de cima, volta.
+   C: ao tocar em Add to cart o botao mostra "Adding..." na hora e ignora toques repetidos ate o
+      carrinho abrir (ou 4 s). Antes cada toque extra somava mais 1 unidade.
+   Desligar: BUYFIX=false. */
+(function(){
+var BUYFIX=true;
+try{
+ if(!BUYFIX)return;
+ if(!/(^|\.)tulleluce\.com$/.test(location.hostname))return;
+ if(window.top!==window||(window.Shopify&&Shopify.designMode))return;
+ if(window.__tlBuyFix)return;window.__tlBuyFix=1;
+}catch(e){return}
+var LANG=((document.documentElement.lang||'en').slice(0,2)).toLowerCase();
+var ADDING={en:'Adding…',es:'Añadiendo…',it:'Aggiunta…',de:'Wird hinzugefügt…',fr:'Ajout…',ar:'جارٍ الإضافة…'}[LANG]||'Adding…';
+function ready(f){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f()}
+function drawerOpen(){try{var t=document.querySelector('.Vtl-CartDrawerHeader__Title');if(!t)return false;var r=t.getBoundingClientRect();return r.width>0&&r.right>0&&r.left<innerWidth-4&&r.bottom>0&&r.top<innerHeight}catch(e){return false}}
+ready(function(){
+ var st=document.createElement('style');
+ st.textContent='.tl-fab-off{opacity:0!important;pointer-events:none!important;transition:opacity .15s!important}'
+ +'button.tl-adding{cursor:progress!important;opacity:.85}';
+ document.head.appendChild(st);
+ /* ---- B ---- */
+ var BUY='product-form [name=add],.shopify-payment-button,variant-radios fieldset,variant-selects fieldset,variant-selects .product-form__input,variant-radios .product-form__input,.product-form__quantity,quantity-input,.product-form__input--pill,.product-form__input--swatch,[class*=size-guide],[class*=size_guide],[class*=sizeguide],.product__info-container .tl-express,.tl-offer';
+ var FABS='.tl-gift__fab,.tlh__fab,.tlh__tip';
+ function hit(a,b){return !(a.right<b.left-8||a.left>b.right+8||a.bottom<b.top-8||a.top>b.bottom+8)}
+ var raf=0;
+ function check(){raf=0;try{
+  var fabs=document.querySelectorAll(FABS);if(!fabs.length)return;
+  var dOpen=drawerOpen();
+  var rects=[];
+  if(!dOpen){var bs=document.querySelectorAll(BUY);for(var i=0;i<bs.length;i++){var r=bs[i].getBoundingClientRect();if(r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight)rects.push(r)}}
+  for(var j=0;j<fabs.length;j++){var f=fabs[j];
+   f.classList.remove('tl-fab-off');
+   var fr=f.getBoundingClientRect();
+   var off=false;
+   if(fr.width>0&&fr.height>0){if(dOpen)off=true;else for(var k=0;k<rects.length;k++){if(hit(fr,rects[k])){off=true;break}}}
+   if(off)f.classList.add('tl-fab-off');
+  }
+ }catch(e){}}
+ function q(){if(!raf)raf=requestAnimationFrame(check)}
+ addEventListener('scroll',q,{passive:true});addEventListener('resize',q);
+ setInterval(q,500);q();
+ /* ---- C ---- */
+ var busy=null;
+ function release(){if(!busy)return;var b=busy;busy=null;try{b.btn.classList.remove('tl-adding');b.btn.removeAttribute('aria-busy');if(b.span&&b.span.textContent===ADDING)b.span.textContent=b.txt;clearInterval(b.iv);clearTimeout(b.to)}catch(e){}}
+ window.addEventListener('click',function(e){try{
+  var btn=e.target&&e.target.closest&&e.target.closest('product-form [name=add]');
+  if(!btn)return;
+  if(busy&&busy.btn===btn){e.preventDefault();e.stopImmediatePropagation();return}
+  if(btn.disabled||btn.getAttribute('aria-disabled')==='true')return;
+  if(busy)release();
+  var span=btn.querySelector('span');
+  var wasOpen=drawerOpen();
+  var b=busy={btn:btn,span:span,txt:span?span.textContent:'',t0:Date.now()};
+  btn.classList.add('tl-adding');btn.setAttribute('aria-busy','true');
+  if(span)span.textContent=ADDING;
+  var form=btn.closest('product-form');
+  b.iv=setInterval(function(){try{
+   if(busy!==b){clearInterval(b.iv);return}
+   if(!wasOpen&&drawerOpen()){release();q();return}
+   var er=form&&form.querySelector('.product-form__error-message-wrapper');
+   if(er&&!er.hidden&&er.textContent.trim()&&Date.now()-b.t0>300){release();return}
+  }catch(x){release()}},100);
+  b.to=setTimeout(function(){if(busy===b)release()},wasOpen?1500:4000);
+ }catch(x){}},true);
+});
+})();
+
 /* Tulle Luce: botao "Need help choosing?" (canto direito) que abre o chat da Manu numa janela.
    Carregado pelo tema com 1 linha. Nada daqui mexe no resto do site.
    Desligar: ENABLED=false (continua visivel so com ?tlchat=1). */
