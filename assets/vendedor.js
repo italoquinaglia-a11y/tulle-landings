@@ -53,7 +53,7 @@ function card(p,h,tam){var vs=(p.variants||[]).filter(function(v){return v.avail
  el.vid=function(){return String(sel?sel.value:v0.id)};
  if(sel)sel.onchange=function(){var o=sel.options[sel.selectedIndex];pr.textContent=money(o.dataset.p)};
  bt.onclick=function(){var id=sel?sel.value:v0.id,price=sel?sel.options[sel.selectedIndex].dataset.p:v0.price;BAG.push({id:id,h:h,p:Number(price)});bt.textContent=t('added');bt.className='ok';setTimeout(function(){bt.textContent=t('add');bt.className=''},1600);
-  bagUp();ev('sacola',h,Number(price),BAG.length);if(BAG.length===1)msg(({en:'Added to your bag 🎀 Tap the gold button below to check out, or ask me anything.',es:'¡Añadido a tu bolsa! 🎀 Toca el botón dorado de abajo para pagar.',it:'Aggiunto alla borsa 🎀 Tocca il pulsante dorato qui sotto per la cassa.',de:'In der Tasche 🎀 Tippe unten auf den goldenen Button zur Kasse.',fr:'Ajouté au sac 🎀 Touche le bouton doré en bas pour payer.'})[LANG]||'Added to your bag 🎀','y');fz('chat_sacola');px('AddToCart',{content_ids:[String(id)],content_type:'product',value:Number(price),currency:CUR})};
+  bagUp();ev('sacola',h,Number(price),BAG.length);if(BAG.length===1&&!AUTO)msg(({en:'Added to your bag 🎀 Tap the gold button below to check out, or ask me anything.',es:'¡Añadido a tu bolsa! 🎀 Toca el botón dorado de abajo para pagar.',it:'Aggiunto alla borsa 🎀 Tocca il pulsante dorato qui sotto per la cassa.',de:'In der Tasche 🎀 Tippe unten auf den goldenen Button zur Kasse.',fr:'Ajouté au sac 🎀 Touche le bouton doré en bas pour payer.'})[LANG]||'Added to your bag 🎀','y');fz('chat_sacola');px('AddToCart',{content_ids:[String(id)],content_type:'product',value:Number(price),currency:CUR})};
  el.querySelector('.ph').onclick=function(){ev('produto',h)};
  px('ViewContent',{content_ids:[String(v0.id)],content_type:'product',value:Number(v0.price),currency:CUR});return el}
 function viaAnuncio(p){var img=(p.image&&p.image.src)||((p.images||[])[0]||{}).src||'';img=img.replace(/(\.\w+)(\?|$)/,'_200x$1$2');var d=document.createElement('div');d.className='m v ad';
@@ -68,7 +68,7 @@ function checkoutUrl(){var q={};BAG.forEach(function(b){q[b.id]=(q[b.id]||0)+1})
 function bagUp(){var n=BAG.length,tot=BAG.reduce(function(a,b){return a+b.p},0);bagEl.classList.toggle('on',n>0);$('#bagn').textContent=t('bag')+' ('+n+') · '+money(tot);$('#bagt').textContent=t('chk');bagEl.href=n?checkoutUrl():'#'}
 bagEl.onclick=function(){if(!BAG.length)return false;bagEl.href=checkoutUrl();ev('checkout','',BAG.reduce(function(a,b){return a+b.p},0),BAG.length);fz('chat_checkout')};
 
-var primeira=true;
+var primeira=true,AUTO=false;
 function enviar(txt){txt=String(txt||'').trim();if(!txt||busy)return;busy=true;chips([]);msg(txt,'v');if(primeira){primeira=false;fz('chat_digitou')}
  typing(true);var t0=Date.now();
  post('mensagem',{id:SID,texto:txt,idioma:LANG,pais:CC,utm:utmObj(),bolsa:BAG.length,anuncio:PAD,teste:TESTE}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){
@@ -76,7 +76,7 @@ function enviar(txt){txt=String(txt||'').trim();if(!txt||busy)return;busy=true;c
   typing(false);if(TESTE&&j.via)console.log('via',j.via);msg(j.fala,'y');if(j.cupom)CUPOM=true;bagUp();
   var h0=(j.produtos||[])[0],ex=null;if(j.adicionar&&h0){chat.querySelectorAll('.card').forEach(function(c){if(c.dataset.h===h0)ex=c})}
   return (ex?Promise.resolve():cards(j.produtos,j.tamanho)).then(function(){if(j.adicionar&&h0){var cs=chat.querySelectorAll('.card'),u=null;cs.forEach(function(c){if(c.dataset.h===h0)u=c});
-   if(u&&(ex?u.tam(j.tamanho)||u.ok:u.ok)&&!BAG.some(function(b){return String(b.id)===u.vid()}))u.querySelector('button').click()}chips(j.opcoes);if(j.checkout&&BAG.length)bagEl.animate&&bagEl.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:500,iterations:2})})
+   if(u&&(ex?u.tam(j.tamanho)||u.ok:u.ok)&&!BAG.some(function(b){return String(b.id)===u.vid()})){AUTO=true;u.querySelector('button').click();AUTO=false}}chips(j.opcoes);if(j.checkout&&BAG.length)bagEl.animate&&bagEl.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:500,iterations:2})})
  }).catch(function(){typing(false);msg(t('err'),'y')}).then(function(){busy=false;inp.focus({preventScroll:true})})}
 form.addEventListener('submit',function(e){e.preventDefault();var x=inp.value;inp.value='';enviar(x)});
 
