@@ -2,7 +2,7 @@
 (function(){
 var SHOP='https://tulleluce.com',API='https://central-gestao-teste.italoquinaglia.workers.dev/api/publico/vendedor/tulle-luce/';
 var FUNIL='https://central-gestao-teste.italoquinaglia.workers.dev/api/publico/funil-site/tulle-luce',PIXEL='3264035277258029';
-var qs=new URLSearchParams(location.search),PAD=(qs.get('p')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,120),$=function(s){return document.querySelector(s)};
+var qs=new URLSearchParams(location.search),PAD=/^[a-z0-9][a-z0-9-]{0,119}$/.test(qs.get('p')||'')?qs.get('p'):'',$=function(s){return document.querySelector(s)};
 var chat=$('#chat'),qr=$('#qr'),form=$('#f'),inp=$('#in'),bagEl=$('#bag');
 var EUROPE='AD AL AT BA BE BG CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK SM VA XK'.split(' ');
 var CURMAP={US:'USD',CA:'CAD',GB:'GBP',AU:'AUD',CH:'CHF',SE:'SEK',PL:'PLN',DK:'DKK',AE:'AED'};
@@ -79,5 +79,5 @@ function geo(){return new Promise(function(res){var fim=false,tm=setTimeout(func
  fetch('https://get.geojs.io/v1/ip/country.json').then(function(r){return r.json()}).then(function(j){if(fim)return;clearTimeout(tm);fim=true;res(j&&j.country?{cc:j.country}:null)}).catch(function(){if(!fim){fim=true;clearTimeout(tm);res(null)}})})}
 aplicarTextos();
 geo().then(function(g){CC=g&&/^[A-Z]{2}$/.test(g.cc)?g.cc:'';if(CURMAP[CC]){CUR=CURMAP[CC];COUNTRY=CC}pixel();
- setTimeout(function(){if(PAD){produto(PAD).then(function(pr){if(!pr)throw 0;msg(t('hia'),'y');return cards([PAD]).then(function(){chips(t('ages').slice(0,4).concat([t('outros')]))})}).catch(function(){msg(t('hi2'),'y');abertura().then(function(){chips(t('ages'))})})}else{msg(t('hi2'),'y');abertura().then(function(){chips(t('ages'))})}},350);ev('abriu');fz('chat_inicio')});
+ setTimeout(function(){if(PAD){produto(PAD).then(function(pr){if(!pr||!(pr.variants||[]).some(function(v){return v.available!==false}))throw 0;msg(t('hia'),'y');return cards([PAD]).then(function(){chips(t('ages').slice(0,4).concat([t('outros')]))})}).catch(function(){msg(t('hi2'),'y');abertura().then(function(){chips(t('ages'))})})}else{msg(t('hi2'),'y');abertura().then(function(){chips(t('ages'))})}},350);ev('abriu');fz('chat_inicio')});
 })();
