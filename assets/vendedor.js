@@ -35,11 +35,11 @@ function pixel(){if(!CC||EUROPE.indexOf(CC)>-1)return;/* fora da Europa (sem ban
 
 function msg(txt,who){var d=document.createElement('div');d.className='m '+who;d.textContent=txt;var s=document.createElement('small');s.textContent=hora();d.appendChild(s);chat.appendChild(d);scroll();return d}
 function typing(on){var e=$('#typ');$('#st').textContent=on?t('typing'):t('online');if(on&&!e){e=document.createElement('div');e.id='typ';e.className='typing';e.innerHTML='<i></i><i></i><i></i>';chat.appendChild(e);scroll()}if(!on&&e)e.remove()}
-function chips(list){qr.innerHTML='';(list||[]).forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=c;b.onclick=function(){enviar(c)};qr.appendChild(b)})}
+function chips(list){qr.innerHTML='';(list||[]).forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=c;b.onclick=function(){if(/checkout|pagar|cassa|kasse|paiement/i.test(c)&&BAG.length){bagEl.click();location.href=checkoutUrl();return}enviar(c)};qr.appendChild(b)})}
 
 function produto(h){if(PRODS[h])return PRODS[h];
  PRODS[h]=fetch(SHOP+'/products/'+encodeURIComponent(h)+'.json?country='+COUNTRY).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return j.product}).catch(function(){return null});return PRODS[h]}
-function card(p,h){var vs=(p.variants||[]).filter(function(v){return v.available!==false});if(!vs.length)vs=p.variants||[];
+function card(p,h,tam){var vs=(p.variants||[]).filter(function(v){return v.available!==false});if(!vs.length)vs=p.variants||[];
  var img=(p.image&&p.image.src)||((p.images||[])[0]||{}).src||'';img=img.replace(/(\.\w+)(\?|$)/,'_600x$1$2');
  var el=document.createElement('article');el.className='card';
  var v0=vs[0],cmp=v0&&v0.compare_at_price&&Number(v0.compare_at_price)>Number(v0.price)?'<s>'+money(v0.compare_at_price)+'</s>':'';
@@ -48,13 +48,14 @@ function card(p,h){var vs=(p.variants||[]).filter(function(v){return v.available
   (vs.length>1?'<select aria-label="Size">'+vs.map(function(v){return'<option value="'+v.id+'" data-p="'+v.price+'">'+esc(v.title.replace(/ \/ /g,' · '))+'</option>'}).join('')+'</select>':'')+
   '<button type="button">'+esc(t('add'))+'</button><a class="more" href="'+link+'" target="_blank" rel="noopener">'+esc(t('more'))+'</a></div>';
  var sel=el.querySelector('select'),pr=el.querySelector('.pr'),bt=el.querySelector('button');
+ if(sel&&tam){var alvo=String(tam).toLowerCase().replace(/[^a-z0-9]/g,'');for(var i=0;i<sel.options.length;i++){var o=sel.options[i].text.toLowerCase().replace(/[^a-z0-9]/g,'');if(alvo&&o.indexOf(alvo)>-1){sel.selectedIndex=i;pr.textContent=money(sel.options[i].dataset.p);break}}}
  if(sel)sel.onchange=function(){var o=sel.options[sel.selectedIndex];pr.textContent=money(o.dataset.p)};
  bt.onclick=function(){var id=sel?sel.value:v0.id,price=sel?sel.options[sel.selectedIndex].dataset.p:v0.price;BAG.push({id:id,h:h,p:Number(price)});bt.textContent=t('added');bt.className='ok';setTimeout(function(){bt.textContent=t('add');bt.className=''},1600);
-  bagUp();ev('sacola',h,Number(price),BAG.length);fz('chat_sacola');px('AddToCart',{content_ids:[String(id)],content_type:'product',value:Number(price),currency:CUR})};
+  bagUp();ev('sacola',h,Number(price),BAG.length);if(BAG.length===1)msg(({en:'Added to your bag 🎀 Tap the gold button below to check out, or ask me anything.',es:'¡Añadido a tu bolsa! 🎀 Toca el botón dorado de abajo para pagar.',it:'Aggiunto alla borsa 🎀 Tocca il pulsante dorato qui sotto per la cassa.',de:'In der Tasche 🎀 Tippe unten auf den goldenen Button zur Kasse.',fr:'Ajouté au sac 🎀 Touche le bouton doré en bas pour payer.'})[LANG]||'Added to your bag 🎀','y');fz('chat_sacola');px('AddToCart',{content_ids:[String(id)],content_type:'product',value:Number(price),currency:CUR})};
  el.querySelector('.ph').onclick=function(){ev('produto',h)};
  px('ViewContent',{content_ids:[String(v0.id)],content_type:'product',value:Number(v0.price),currency:CUR});return el}
-function cards(handles){if(!handles||!handles.length)return Promise.resolve();var wrap=document.createElement('div');wrap.className='cards';chat.appendChild(wrap);
- return Promise.all(handles.map(function(h){return produto(h).then(function(p){return p?card(p,h):null})})).then(function(els){els.forEach(function(e){if(e)wrap.appendChild(e)});if(!wrap.children.length)wrap.remove();scroll()})}
+function cards(handles,tam){if(!handles||!handles.length)return Promise.resolve();var wrap=document.createElement('div');wrap.className='cards';chat.appendChild(wrap);
+ return Promise.all(handles.map(function(h){return produto(h).then(function(p){return p?card(p,h,tam):null})})).then(function(els){els.forEach(function(e){if(e)wrap.appendChild(e)});if(!wrap.children.length)wrap.remove();scroll()})}
 function checkoutUrl(){var q={};BAG.forEach(function(b){q[b.id]=(q[b.id]||0)+1});var p=utm();p.set('attributes[chat_vendedor]',SID.slice(0,8));p.set('attributes[origem]','chat_vendedor');if(CUPOM)p.set('discount','WELCOME10');
  return SHOP+'/cart/'+Object.keys(q).map(function(i){return i+':'+q[i]}).join(',')+'?'+p.toString()}
 function bagUp(){var n=BAG.length,tot=BAG.reduce(function(a,b){return a+b.p},0);bagEl.classList.toggle('on',n>0);$('#bagn').textContent=t('bag')+' ('+n+') · '+money(tot);$('#bagt').textContent=t('chk');bagEl.href=n?checkoutUrl():'#'}
@@ -63,10 +64,10 @@ bagEl.onclick=function(){if(!BAG.length)return false;bagEl.href=checkoutUrl();ev
 var primeira=true;
 function enviar(txt){txt=String(txt||'').trim();if(!txt||busy)return;busy=true;chips([]);msg(txt,'v');if(primeira){primeira=false;fz('chat_digitou')}
  typing(true);var t0=Date.now();
- post('mensagem',{id:SID,texto:txt,idioma:LANG,pais:CC,utm:utmObj(),teste:TESTE}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){
+ post('mensagem',{id:SID,texto:txt,idioma:LANG,pais:CC,utm:utmObj(),bolsa:BAG.length,teste:TESTE}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){
   var espera=Math.max(0,700-(Date.now()-t0));return new Promise(function(res){setTimeout(function(){res(j)},espera)})}).then(function(j){
   typing(false);if(TESTE&&j.via)console.log('via',j.via);msg(j.fala,'y');if(j.cupom)CUPOM=true;bagUp();
-  return cards(j.produtos).then(function(){chips(j.opcoes);if(j.checkout&&BAG.length)bagEl.animate&&bagEl.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:500,iterations:2})})
+  return cards(j.produtos,j.tamanho).then(function(){chips(j.opcoes);if(j.checkout&&BAG.length)bagEl.animate&&bagEl.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:500,iterations:2})})
  }).catch(function(){typing(false);msg(t('err'),'y')}).then(function(){busy=false;inp.focus({preventScroll:true})})}
 form.addEventListener('submit',function(e){e.preventDefault();var x=inp.value;inp.value='';enviar(x)});
 
