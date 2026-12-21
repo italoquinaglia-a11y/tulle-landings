@@ -59,6 +59,12 @@ function pixel(){if(!CC||EUROPE.indexOf(CC)>-1)return;/* fora da Europa (sem ban
  window.fbq('init',PIXEL);window.fbq('track','PageView')}
 
 function msg(txt,who){var d=document.createElement('div');d.className='m '+who;d.textContent=txt;var s=document.createElement('small');s.textContent=hora();d.appendChild(s);chat.appendChild(d);scroll();guarda({w:who,x:txt});return d}
+/* Pós-venda (Evelyn, 21/12): troca, reembolso e pedido já feito vão para o e-mail da loja, com botão. */
+var SUP={en:['Email our support team','Order help','Order number: \nWhat happened: '],es:['Escribir al soporte por email','Ayuda con mi pedido','Número de pedido: \n¿Qué pasó?: '],it:['Scrivi all’assistenza','Aiuto con il mio ordine','Numero ordine: \nCosa è successo: '],de:['E-Mail an den Kundenservice','Hilfe zu meiner Bestellung','Bestellnummer: \nWas ist passiert: '],fr:['Écrire au service client','Aide pour ma commande','Numéro de commande : \nQue s’est-il passé : ']};
+function suporte(fala,pergunta){if(!/service@tulleluce\.com|pages\/contact/i.test(fala)&&!/refund|return my|exchange|tracking|my order|where is my|cancel|reembolso|devoluci|cambio de|mi pedido|rimborso|reso|cambio taglia|mio ordine|erstattung|r[uü]ckgabe|umtausch|bestellung|rembours|retour|[eé]change|ma commande/i.test(pergunta||''))return;
+ var x=SUP[LANG]||SUP.en,a=document.createElement('a');a.className='sup';a.target='_top';a.href='mailto:service@tulleluce.com?subject='+encodeURIComponent(x[1])+'&body='+encodeURIComponent(x[2]);a.textContent='✉ '+x[0];
+ a.style.cssText='align-self:flex-start;background:#fff;color:#203449;border:1.5px solid #203449;border-radius:10px;padding:10px 14px;font-weight:600;font-size:14.5px;text-decoration:none';chat.appendChild(a);
+ var n=document.createElement('div');n.style.cssText='align-self:flex-start;font-size:12.5px;color:#6b7480;margin-top:-2px';n.textContent='service@tulleluce.com';chat.appendChild(n);scroll()}
 function typing(on){var e=$('#typ');$('#st').textContent=on?t('typing'):t('online');if(on&&!e){e=document.createElement('div');e.id='typ';e.className='typing';e.innerHTML='<i></i><i></i><i></i>';chat.appendChild(e);scroll()}if(!on&&e)e.remove()}
 function chips(list){qr.innerHTML='';(list||[]).forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=c;b.onclick=function(){if(/checkout|pagar|cassa|kasse|paiement/i.test(c)&&BAG.length){bagEl.click();if(!SITE)location.href=checkoutUrl();return}enviar(c)};qr.appendChild(b)})}
 
@@ -100,7 +106,7 @@ function enviar(txt){txt=String(txt||'').trim();if(!txt||busy)return;ULT=Date.no
  typing(true);var t0=Date.now();
  post('mensagem',{id:SID,texto:txt,idioma:LANG,pais:CC,utm:utmObj(),bolsa:BAG.length,anuncio:PAD,teste:TESTE,modo:MODO}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){
   var espera=Math.max(0,700-(Date.now()-t0));return new Promise(function(res){setTimeout(function(){res(j)},espera)})}).then(function(j){
-  typing(false);ULT=Date.now();if((j.produtos||[]).length)VIU=true;if(TESTE&&j.via)console.log('via',j.via);msg(j.fala,'y');if(j.cupom)CUPOM=true;bagUp();
+  typing(false);ULT=Date.now();if((j.produtos||[]).length)VIU=true;if(TESTE&&j.via)console.log('via',j.via);msg(j.fala,'y');suporte(j.fala,txt);if(j.cupom)CUPOM=true;bagUp();
   var h0=(j.produtos||[])[0],ex=null;if(j.adicionar&&h0){chat.querySelectorAll('.card').forEach(function(c){if(c.dataset.h===h0)ex=c})}
   return (ex?Promise.resolve():cards(j.produtos,j.tamanho)).then(function(){if(j.adicionar&&h0){var cs=chat.querySelectorAll('.card'),u=null;cs.forEach(function(c){if(c.dataset.h===h0)u=c});
    if(u&&(ex?u.tam(j.tamanho)||u.ok:u.ok)&&!BAG.some(function(b){return String(b.id)===u.vid()})){AUTO=true;u.querySelector('button').click();AUTO=false}}chips(j.opcoes);if(j.checkout&&BAG.length)bagEl.animate&&bagEl.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:500,iterations:2})})
