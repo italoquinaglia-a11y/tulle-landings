@@ -26,8 +26,8 @@ ready(function(){
  +'body .tl-gift .tl-gift__head{background:#203449!important}'; /* 16/12: no /cart o launcher nao roda; presente sempre a direita e azul da marca */
  document.head.appendChild(st);
  /* ---- B ---- */
- /* 21/12: olha o que está de fato embaixo do botão. Só some se for algo de compra clicável (opção, seletor, quantidade, comprar), nunca por linha vazia. */
- var BUY=['button','a','label','select','input'].map(function(t){return'.product__info-container '+t}).join(',')+',product-form [name=add],.shopify-payment-button';
+ /* 21/12: olha o que está de fato embaixo do botão. Só some se for algo de compra clicável (opção, seletor, quantidade, comprar), nunca por linha vazia (o rótulo "Quantity" ocupa a largura toda e não conta). */
+ var BUY=['button','a','label:not(.form__label)','select','input'].map(function(t){return'.product__info-container '+t}).join(',')+',product-form [name=add],.shopify-payment-button';
  var FABS='.tl-gift__fab,.tlh__fab,.tlh__tip';
  function cobre(r){for(var a=0;a<=4;a++)for(var b=0;b<=3;b++){var x=r.left-4+(r.width+8)*a/4,y=r.top-4+(r.height+8)*b/3;
   if(x<0||y<0||x>=innerWidth||y>=innerHeight)continue;var es=document.elementsFromPoint(x,y);
