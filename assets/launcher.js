@@ -26,21 +26,21 @@ ready(function(){
  +'body .tl-gift .tl-gift__head{background:#203449!important}'; /* 16/12: no /cart o launcher nao roda; presente sempre a direita e azul da marca */
  document.head.appendChild(st);
  /* ---- B ---- */
- /* 21/12: só os itens de verdade (opção, seletor, botão), não a linha vazia ao lado: antes o contato sumia na página de produto do computador */
- var BUY='product-form [name=add],.shopify-payment-button,.product-form__input label,variant-radios label,variant-selects label,variant-selects select,quantity-input,[class*=size-guide],[class*=size_guide],[class*=sizeguide],.product__info-container .tl-express,.tl-offer';
+ /* 21/12: olha o que está de fato embaixo do botão. Só some se for algo de compra clicável (opção, seletor, quantidade, comprar), nunca por linha vazia. */
+ var BUY=['button','a','label','select','input'].map(function(t){return'.product__info-container '+t}).join(',')+',product-form [name=add],.shopify-payment-button';
  var FABS='.tl-gift__fab,.tlh__fab,.tlh__tip';
- function hit(a,b){return !(a.right<b.left-8||a.left>b.right+8||a.bottom<b.top-8||a.top>b.bottom+8)}
+ function cobre(r){for(var a=0;a<=4;a++)for(var b=0;b<=3;b++){var x=r.left-4+(r.width+8)*a/4,y=r.top-4+(r.height+8)*b/3;
+  if(x<0||y<0||x>=innerWidth||y>=innerHeight)continue;var es=document.elementsFromPoint(x,y);
+  for(var k=0;k<es.length;k++){var e=es[k];if(e.closest('.tlh,.tl-gift'))continue;if(e.closest(BUY))return true}}return false}
  var raf=0;
  function check(){raf=0;try{
   var fabs=document.querySelectorAll(FABS);if(!fabs.length)return;
   var dOpen=drawerOpen();
-  var rects=[];
-  if(!dOpen){var bs=document.querySelectorAll(BUY);for(var i=0;i<bs.length;i++){var r=bs[i].getBoundingClientRect();if(r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight)rects.push(r)}}
   for(var j=0;j<fabs.length;j++){var f=fabs[j];
    f.classList.remove('tl-fab-off');
    var fr=f.getBoundingClientRect();
    var off=false;
-   if(fr.width>0&&fr.height>0){if(dOpen)off=true;else for(var k=0;k<rects.length;k++){if(hit(fr,rects[k])){off=true;break}}}
+   if(fr.width>0&&fr.height>0){off=dOpen||cobre(fr)}
    if(off)f.classList.add('tl-fab-off');
   }
  }catch(e){}}
