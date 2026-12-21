@@ -26,7 +26,8 @@ ready(function(){
  +'body .tl-gift .tl-gift__head{background:#203449!important}'; /* 16/12: no /cart o launcher nao roda; presente sempre a direita e azul da marca */
  document.head.appendChild(st);
  /* ---- B ---- */
- var BUY='product-form [name=add],.shopify-payment-button,variant-radios fieldset,variant-selects fieldset,variant-selects .product-form__input,variant-radios .product-form__input,.product-form__quantity,quantity-input,.product-form__input--pill,.product-form__input--swatch,[class*=size-guide],[class*=size_guide],[class*=sizeguide],.product__info-container .tl-express,.tl-offer';
+ /* 21/12: só os itens de verdade (opção, seletor, botão), não a linha vazia ao lado: antes o contato sumia na página de produto do computador */
+ var BUY='product-form [name=add],.shopify-payment-button,.product-form__input label,variant-radios label,variant-selects label,variant-selects select,quantity-input,[class*=size-guide],[class*=size_guide],[class*=sizeguide],.product__info-container .tl-express,.tl-offer';
  var FABS='.tl-gift__fab,.tlh__fab,.tlh__tip';
  function hit(a,b){return !(a.right<b.left-8||a.left>b.right+8||a.bottom<b.top-8||a.top>b.bottom+8)}
  var raf=0;
