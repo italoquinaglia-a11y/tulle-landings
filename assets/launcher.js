@@ -95,6 +95,18 @@ try{
  if(window.__tlHelp)return;window.__tlHelp=1;
 }catch(e){return}
 
+/* ---- WhatsApp e SMS por região (Ítalo, 21/12). Sem número = só o chat da Manu. Formato: só dígitos com DDI, ex.: '13055550100'.
+   Europa: o botão vira WhatsApp. EUA e Canadá: o botão abre 3 opções (chat, SMS, WhatsApp). Prévia sem número real: ?tlcanais=eu ou ?tlcanais=na */
+var CANAIS={eu:{zap:''},na:{zap:'',sms:''}};
+var EU='AD AL AT BA BE BG CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK SM VA XK GG JE IM GI FO AX'.split(' ');
+var PC=qs.get('tlcanais');if(PC==='eu'||PC==='na')CANAIS={eu:{zap:'15555550100'},na:{zap:'15555550100',sms:'15555550100'}};
+var REG=PC==='eu'||PC==='na'?PC:(function(){var c='';try{c=Shopify.country||''}catch(e){}return EU.indexOf(c)>-1?'eu':(c==='US'||c==='CA'?'na':'')})();
+var CN=KIDS?{}:(CANAIS[REG]||{});
+var TC={en:['Chat on WhatsApp','Chat here now','Text us (SMS)','WhatsApp','Hi Manu! I need help with'],es:['Escríbenos por WhatsApp','Chatear aquí','Enviar SMS','WhatsApp','¡Hola Manu! Necesito ayuda con'],it:['Scrivici su WhatsApp','Chatta qui','Invia un SMS','WhatsApp','Ciao Manu! Mi serve aiuto con'],de:['Per WhatsApp schreiben','Hier chatten','SMS senden','WhatsApp','Hallo Manu! Ich brauche Hilfe bei'],fr:['Écris-nous sur WhatsApp','Discuter ici','Envoyer un SMS','WhatsApp','Bonjour Manu ! J’ai besoin d’aide pour']};
+function txt(){var h=document.querySelector('.product__title h1,.product__title,h1'),n=/\/products\//.test(location.pathname)&&h?h.textContent.trim().split('\n')[0].slice(0,80):'TulleLuce';return TC[LG][4]+': '+n}
+function urlZap(){return'https://wa.me/'+CN.zap+'?text='+encodeURIComponent(txt())}
+function urlSms(){return'sms:+'+CN.sms+(/iPhone|iPad|Mac/i.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(txt())}
+var IZ='<svg viewBox="0 0 24 24" width="24" height="24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.900-.2-.3A8.2 8.2 0 1 1 12 20.200Zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.2-.4.700-1.300.1-.2 0-.3 0-.4l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.900 2.900 0 0 0-.9 2.200 5 5 0 0 0 1.100 2.700 11.500 11.500 0 0 0 4.400 3.900c1.600.7 2.300.7 3.100.6.500-.1 1.500-.6 1.700-1.200s.2-1.100.1-1.200-.3-.2-.5-.3Z"/></svg>';
 var LG=((document.documentElement.lang||'en').slice(0,2)).toLowerCase();
 var TX={en:['Shop with Manu',"<b>Hi, I'm Manu!</b> I'm here to help you find the perfect dress and size."],es:['Compra con Manu','<b>¡Hola, soy Manu!</b> Estoy aquí para ayudarte con el vestido y la talla.'],it:['Acquista con Manu','<b>Ciao, sono Manu!</b> Ti aiuto a trovare il vestito e la taglia giusta.'],de:['Shoppen mit Manu','<b>Hallo, ich bin Manu!</b> Ich helfe dir, das passende Kleid und die Größe zu finden.'],fr:['Acheter avec Manu','<b>Bonjour, je suis Manu !</b> Je t’aide à trouver la robe et la taille parfaites.']};
 if(!TX[LG])LG='en';
@@ -120,6 +132,7 @@ var css='.tlh,.tlh *{box-sizing:border-box}'
 +'.tlh__lbl2{display:inline}.tlh__lbl1{display:none}}'
 +'html.tlh-open .tl-gift__fab,html.tlh-open .tl-gift__modal,html.tlh-open .tl-es{display:none!important}'
 +'@media (max-width:640px){html.tlh-open,html.tlh-open body{overflow:hidden!important}}'
++'.tlh__menu{position:fixed;right:16px;bottom:78px;z-index:2147481000;display:none;flex-direction:column;gap:8px;width:230px;padding:10px;background:#fff;border:1px solid #E8DCC5;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.22)}.tlh__menu.on{display:flex}.tlh__menu button,.tlh__menu a{display:flex;align-items:center;justify-content:center;height:46px;border:0;border-radius:12px;background:#203449;color:#fff;font:600 15px/1 "Red Hat Text","DM Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer}.tlh__menu a.z,.tlh__fab.z{background:#128C4B}.tlh__menu a.s{background:#fff;color:#203449;border:1.5px solid #203449}.tlh__fab.z{padding-left:14px}'
 +'@media (prefers-reduced-motion:reduce){.tlh__fab,.tlh__tip{transition:none}}';
 
 /* 16/12: passos do pop-up contados na Central (uma vez por sessao, sem dado pessoal). Tulle apenas. */
@@ -170,7 +183,14 @@ function build(){
  function open(){if(!frame){frame=document.createElement('iframe');frame.src=KIDS?src():srcVend();frame.title='Chat with Manu\'s assistant';frame.setAttribute('allow','');box.appendChild(frame)}
   box.classList.add('on');document.documentElement.classList.add('tlh-open');pbar(0);fab.style.display='none';hideTip();ev('HelpChatOpen',{mode:MODE,path:location.pathname});x.focus()}
  function close(){box.classList.remove('on');document.documentElement.classList.remove('tlh-open');pbar(1);fab.style.display='';ev('HelpChatClose',{mode:MODE});if(MEXEU){location.reload();return} /* sacola do site atualizada */ fab.focus()}
- fab.addEventListener('click',open);tip.addEventListener('click',function(e){if(e.target.classList.contains('tlh__tipx')){hideTip();return}open()});
+ var menu=null;
+ if(REG==='eu'&&CN.zap){fab.classList.add('z');fab.innerHTML=IZ+'<span>'+TC[LG][0]+'</span>';fab.setAttribute('aria-label',TC[LG][0])}
+ if(REG==='na'&&(CN.zap||CN.sms)){menu=el('div','tlh__menu');var m1=el('button',null,TC[LG][1]);m1.type='button';m1.addEventListener('click',function(){menu.classList.remove('on');open()});menu.appendChild(m1);
+  if(CN.sms){var m2=el('a','s',TC[LG][2]);m2.href=urlSms();m2.addEventListener('click',function(){ev('HelpSMS',{path:location.pathname})});menu.appendChild(m2)}
+  if(CN.zap){var m3=el('a','z',TC[LG][3]);m3.href=urlZap();m3.target='_blank';m3.rel='noopener';m3.addEventListener('click',function(){ev('HelpWhatsApp',{path:location.pathname})});menu.appendChild(m3)}
+  root.appendChild(menu)}
+ function clicar(){if(REG==='eu'&&CN.zap){ev('HelpWhatsApp',{path:location.pathname});window.open(urlZap(),'_blank','noopener');hideTip();return}if(menu){hideTip();menu.classList.toggle('on');return}open()}
+ fab.addEventListener('click',clicar);tip.addEventListener('click',function(e){if(e.target.classList.contains('tlh__tipx')){hideTip();return}clicar()});
  x.addEventListener('click',close);
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('on'))close()});
  setTimeout(function(){fab.classList.add('on');ev('HelpChatShow',{mode:MODE})},1200);
