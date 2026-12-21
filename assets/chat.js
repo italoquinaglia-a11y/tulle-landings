@@ -56,7 +56,7 @@ function proofLine(){var n=0;if(STATS&&GEO.cc&&STATS.orders&&STATS.asOf){var age
 /* ===== utilidades ===== */
 function img(src,w){if(!src)return'';src=src.replace(/^\/\//,'https://');return src.replace(/(\.\w+)(\?|$)/,'_'+w+'x$1$2')}
 function track(){var tt=new URLSearchParams();['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid','ttclid'].forEach(function(k){if(qs.get(k))tt.set(k,qs.get(k))});
- if(!tt.get('utm_source'))tt.set('utm_source','landing');if(!tt.get('utm_medium'))tt.set('utm_medium','lp');if(!tt.get('utm_campaign'))tt.set('utm_campaign','chat_'+MODE);if(!tt.get('utm_content'))tt.set('utm_content','chat_'+MODE);return tt.toString()}
+ if(!tt.get('utm_source'))tt.set('utm_source','landing');if(!tt.get('utm_medium'))tt.set('utm_medium','lp');if(!tt.get('utm_campaign'))tt.set('utm_campaign','chat_'+MODE);if(!tt.get('utm_content'))tt.set('utm_content','chat_'+(window.TL_PAGE||MODE));return tt.toString()}
 var OFFER=window.TL_OFFER&&window.TL_OFFER.pct>0&&/^[A-Z0-9]{3,30}$/.test(window.TL_OFFER.code||'')?window.TL_OFFER:null;var COUPON=!!OFFER,CODE=OFFER?OFFER.code:'WELCOME10';
 /* Oferta da página (dark site, 21/12): preço já com o desconto, riscando o preço cheio. */
 function pp(v){v=Number(v);if(!OFFER)return money(v);return'<s class="was">'+money(v)+'</s> <b class="now">'+money(v*(1-OFFER.pct/100))+'</b> <span class="off">-'+OFFER.pct+'%</span>'}
@@ -64,7 +64,7 @@ function offerMsg(){var p=OFFER.pct,m={en:'🎁 Good news: today you get '+p+'% 
 function buy(id){var ids=(id instanceof Array)?id:[id],q={};ids.forEach(function(i){q[i]=(q[i]||0)+1});var u=SHOP+'/cart/'+Object.keys(q).map(function(i){return i+':'+q[i]}).join(',')+'?'+track();
  if(GEO.cc&&GEO.cc!=='XX'&&!GEO.guess||ANS.ctryPicked)u+='&checkout[shipping_address][country]='+encodeURIComponent(regionName(GEO.cc,'en'));
  if(ANS.zip&&ANS.zip!=='skip')u+='&checkout[shipping_address][zip]='+encodeURIComponent(ANS.zip);
- ['occ','type','when','size','style','bud'].forEach(function(k){if(ANS[k])u+='&attributes[quiz_'+k+']='+encodeURIComponent(ANS[k])});u+='&attributes[quiz_mode]='+MODE;if(GEO.cc)u+='&attributes[quiz_country]='+GEO.cc;if(ANS.express)u+='&attributes[quiz_express]=yes';u+='&attributes[quiz_sid]='+SID;if(COUPON)u+='&discount='+CODE;return u}
+ ['occ','type','when','size','style','bud'].forEach(function(k){if(ANS[k])u+='&attributes[quiz_'+k+']='+encodeURIComponent(ANS[k])});u+='&attributes[quiz_mode]='+MODE;if(GEO.cc)u+='&attributes[quiz_country]='+GEO.cc;if(ANS.express)u+='&attributes[quiz_express]=yes';u+='&attributes[quiz_sid]='+SID;if(window.TL_PAGE)u+='&attributes[landing]='+encodeURIComponent(window.TL_PAGE);if(COUPON)u+='&discount='+CODE;return u}
 function pageUrl(h){return SHOP+'/products/'+h+'?'+track()}
 function jget(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
 var SID=(function(){try{var x=sessionStorage.getItem('tl_sid');if(!x){x=Math.random().toString(36).slice(2,10)+Date.now().toString(36);sessionStorage.setItem('tl_sid',x)}return x}catch(e){return 'na'+Date.now().toString(36)}})();
