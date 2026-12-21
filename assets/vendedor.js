@@ -8,6 +8,7 @@ var EUROPE='AD AL AT BA BE BG CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LI
 var CURMAP={US:'USD',CA:'CAD',GB:'GBP',AU:'AUD',CH:'CHF',SE:'SEK',PL:'PLN',DK:'DKK',AE:'AED'};
 var LANGS=['en','es','it','de','fr'],LANG=(function(){var l=(qs.get('lang')||navigator.language||'en').slice(0,2).toLowerCase();return LANGS.indexOf(l)>-1?l:'en'})();
 var CC='',COUNTRY='US',CUR='USD',busy=false,BAG=[],CUPOM=false,PRODS={},TESTE=qs.get('teste')==='1';
+var CFG=window.TL_VEND||{},ESC=CFG.modo==='escuta',OFF=CFG.cupom||null;/* modo escuta: conversa aberta (dark site /whats/) */
 function uuid(){if(crypto.randomUUID)return crypto.randomUUID();return'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,function(c){return(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)})}
 var SID=(function(){try{var s=sessionStorage.getItem('tl_vend');if(s)return s;s=uuid();sessionStorage.setItem('tl_vend',s);return s}catch(e){return uuid()}})();
 var T={
@@ -17,7 +18,13 @@ var T={
  de:{o1:'Hallo! Ich bin Manu von Tulle Luce 😊',o2:'Für wen suchst du? Sag mir Alter und Anlass, und ich finde das perfekte Kleid und die Größe.',a1:'Hallo! Ich bin Manu 😊 Gute Wahl, das ist ein Liebling.',a2:'Wie alt ist dein Kind? Ich sage dir die richtige Größe.',via:'Über Anzeige gesendet',hia:"Hallo! Ich bin Manu von Tulle Luce 😊 Du kommst von unserer Anzeige für dieses Kleid. Wie alt ist dein Kind? Ich helfe bei der Größe.",outros:"Andere Kleider zeigen",hi2:"Hallo! Ich bin Manu von Tulle Luce 😊 Hier sind unsere beliebtesten Partykleider. Wie alt ist dein Kind? Ich helfe bei der Größe.",dl:"Kostenloser Versand · bis zu 14 Werktage (Express 7–10)",ages:["Unter 1 Jahr", "1–2 Jahre", "2–3 Jahre", "4+ Jahre", "Weihnachtsoutfit", "Wintermantel"],hi:'Hallo! Ich bin Manu von Tulle Luce 😊 Sag mir, für wen es ist und zu welchem Anlass, und ich finde das perfekte Teil.',ph:'Nachricht schreiben',c:['Geburtstagskleid','Weihnachtsoutfit','Wintermantel','Größen & Versand'],add:'In die Tasche',added:'Hinzugefügt ✓',more:'Fotos ansehen',bag:'Tasche',chk:'Zur Kasse →',err:'Entschuldige, kurz keine Verbindung. Schickst du es noch einmal?',trust:'Über 100.000 Familien in 60+ Ländern · Kostenloser Standardversand · Gratis Geschenkbeutel',shop:'Shop ↗',online:'online',typing:'schreibt…'},
  fr:{o1:'Bonjour ! Je suis Manu de Tulle Luce 😊',o2:'Pour qui tu cherches ? Dis-moi l’âge et l’occasion et je te trouve la robe et la taille parfaites.',a1:'Bonjour ! Je suis Manu 😊 Bon choix, c’est une de nos préférées.',a2:'Quel âge a ton enfant ? Je te dis la bonne taille.',via:'Envoyé via une pub',hia:"Bonjour ! Je suis Manu de Tulle Luce 😊 Tu viens de notre pub pour cette robe. Quel âge a ton enfant ? Je t’aide pour la taille.",outros:"Voir d’autres robes",hi2:"Bonjour ! Je suis Manu de Tulle Luce 😊 Voici nos robes de fête préférées. Quel âge a ton enfant ? Je t’aide pour la taille.",dl:"Livraison gratuite · jusqu’à 14 jours ouvrés (Express 7–10)",ages:["Moins d’1 an", "1–2 ans", "2–3 ans", "4+ ans", "Tenue de Noël", "Manteau d’hiver"],hi:'Bonjour ! Je suis Manu de Tulle Luce 😊 Dis-moi pour qui c’est et pour quelle occasion, et je te trouve la tenue parfaite.',ph:'Écris un message',c:['Robe d’anniversaire','Tenue de Noël','Manteau d’hiver','Tailles et livraison'],add:'Ajouter au sac',added:'Ajouté ✓',more:'Voir les photos',bag:'Sac',chk:'Paiement →',err:'Désolée, j’ai perdu la connexion une seconde. Tu peux renvoyer ?',trust:'Plus de 100 000 familles dans 60+ pays · Livraison standard gratuite · Sac cadeau offert',shop:'Boutique ↗',online:'en ligne',typing:'écrit…'}
 };
-function t(k){return(T[LANG]||T.en)[k]}
+var E={en:{e1:"Hi! I'm Manu from Tulle Luce 😊",e2:"What are you looking for today?",ec:["Party dress","Winter piece","Christmas outfit","Something else"],ew:"Can I ask what's holding you back? It really helps me 💕",eo:["The price","Delivery time","Shipping cost","Not sure of size","Just browsing"]},
+ es:{e1:"¡Hola! Soy Manu de Tulle Luce 😊",e2:"¿Qué estás buscando hoy?",ec:["Vestido de fiesta","Prenda de invierno","Look de Navidad","Otra cosa"],ew:"¿Puedo preguntarte qué te hace dudar? Me ayuda mucho 💕",eo:["El precio","El plazo","El envío","La talla","Solo miro"]},
+ it:{e1:"Ciao! Sono Manu di Tulle Luce 😊",e2:"Cosa stai cercando oggi?",ec:["Vestito da festa","Capo invernale","Look di Natale","Altro"],ew:"Posso chiederti cosa ti fa esitare? Mi aiuta tanto 💕",eo:["Il prezzo","I tempi","La spedizione","La taglia","Sto solo guardando"]},
+ de:{e1:"Hallo! Ich bin Manu von Tulle Luce 😊",e2:"Was suchst du heute?",ec:["Partykleid","Winterteil","Weihnachtsoutfit","Etwas anderes"],ew:"Darf ich fragen, was dich zögern lässt? Das hilft mir sehr 💕",eo:["Der Preis","Lieferzeit","Versandkosten","Größe unsicher","Nur schauen"]},
+ fr:{e1:"Bonjour ! Je suis Manu de Tulle Luce 😊",e2:"Que cherches-tu aujourd’hui ?",ec:["Robe de fête","Pièce d’hiver","Tenue de Noël","Autre chose"],ew:"Je peux te demander ce qui te fait hésiter ? Ça m’aide beaucoup 💕",eo:["Le prix","Le délai","Les frais de port","La taille","Je regarde"]}};
+function t(k){var o=(T[LANG]||T.en);if(k in o)return o[k];return(E[LANG]||E.en)[k]}
+function off(v){return OFF?Math.round(Number(v)*(100-OFF.pct))/100:Number(v)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function hora(){var d=new Date();return d.toLocaleTimeString(LANG,{hour:'2-digit',minute:'2-digit'})}
 function scroll(){requestAnimationFrame(function(){chat.scrollTop=chat.scrollHeight});setTimeout(function(){chat.scrollTop=chat.scrollHeight},350)}
@@ -42,17 +49,17 @@ function produto(h){if(PRODS[h])return PRODS[h];
 function card(p,h,tam){var vs=(p.variants||[]).filter(function(v){return v.available!==false});if(!vs.length)vs=p.variants||[];
  var img=(p.image&&p.image.src)||((p.images||[])[0]||{}).src||'';img=img.replace(/(\.\w+)(\?|$)/,'_600x$1$2');
  var el=document.createElement('article');el.className='card';
- var v0=vs[0],cmp=v0&&v0.compare_at_price&&Number(v0.compare_at_price)>Number(v0.price)?'<s>'+money(v0.compare_at_price)+'</s>':'';
+ var v0=vs[0],cmp=OFF?'<s>'+money(v0.price)+'</s> <b class="off">-'+OFF.pct+'%</b>':(v0&&v0.compare_at_price&&Number(v0.compare_at_price)>Number(v0.price)?'<s>'+money(v0.compare_at_price)+'</s>':'');
  var link=SHOP+'/products/'+h+'?'+utm().toString();
- el.innerHTML='<a class="ph" href="'+link+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(img)+'" alt="'+esc(p.title)+'"></a><div class="in"><h3>'+esc(p.title)+'</h3><div class="pr">'+money(v0.price)+cmp+'</div>'+
+ el.innerHTML='<a class="ph" href="'+link+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(img)+'" alt="'+esc(p.title)+'"></a><div class="in"><h3>'+esc(p.title)+'</h3><div class="pr">'+money(off(v0.price))+cmp+'</div>'+
   (vs.length>1?'<select aria-label="Size">'+vs.map(function(v){return'<option value="'+v.id+'" data-p="'+v.price+'">'+esc(v.title.replace(/ \/ /g,' · '))+'</option>'}).join('')+'</select>':'')+
-  '<div class="dl">'+esc(t('dl'))+'</div><button type="button">'+esc(t('add'))+'</button><a class="more" href="'+link+'" target="_blank" rel="noopener">'+esc(t('more'))+'</a></div>';
+  (ESC?'':'<div class="dl">'+esc(t('dl'))+'</div>')+'<button type="button">'+esc(t('add'))+'</button><a class="more" href="'+link+'" target="_blank" rel="noopener">'+esc(t('more'))+'</a></div>';
  var sel=el.querySelector('select'),pr=el.querySelector('.pr'),bt=el.querySelector('button');
- el.dataset.h=h;el.tam=function(tm){if(!sel)return true;var alvo=String(tm||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(!alvo)return false;for(var i=0;i<sel.options.length;i++){var o=sel.options[i].text.toLowerCase().replace(/[^a-z0-9]/g,'');if(o.indexOf(alvo)>-1){sel.selectedIndex=i;pr.textContent=money(sel.options[i].dataset.p);return true}}return false};
+ el.dataset.h=h;el.tam=function(tm){if(!sel)return true;var alvo=String(tm||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(!alvo)return false;for(var i=0;i<sel.options.length;i++){var o=sel.options[i].text.toLowerCase().replace(/[^a-z0-9]/g,'');if(o.indexOf(alvo)>-1){sel.selectedIndex=i;pr.innerHTML=money(off(sel.options[i].dataset.p))+(OFF?' <s>'+money(sel.options[i].dataset.p)+'</s>':'');return true}}return false};
  el.ok=el.tam(tam);
  el.vid=function(){return String(sel?sel.value:v0.id)};
- if(sel)sel.onchange=function(){var o=sel.options[sel.selectedIndex];pr.textContent=money(o.dataset.p)};
- bt.onclick=function(){var id=sel?sel.value:v0.id,price=sel?sel.options[sel.selectedIndex].dataset.p:v0.price;BAG.push({id:id,h:h,p:Number(price)});bt.textContent=t('added');bt.className='ok';setTimeout(function(){bt.textContent=t('add');bt.className=''},1600);
+ if(sel)sel.onchange=function(){var o=sel.options[sel.selectedIndex];pr.innerHTML=money(off(o.dataset.p))+(OFF?' <s>'+money(o.dataset.p)+'</s>':'')};
+ bt.onclick=function(){var id=sel?sel.value:v0.id,price=sel?sel.options[sel.selectedIndex].dataset.p:v0.price;BAG.push({id:id,h:h,p:off(price)});bt.textContent=t('added');bt.className='ok';setTimeout(function(){bt.textContent=t('add');bt.className=''},1600);
   bagUp();ev('sacola',h,Number(price),BAG.length);if(BAG.length===1&&!AUTO)msg(({en:'Added to your bag 🎀 Tap the gold button below to check out, or ask me anything.',es:'¡Añadido a tu bolsa! 🎀 Toca el botón dorado de abajo para pagar.',it:'Aggiunto alla borsa 🎀 Tocca il pulsante dorato qui sotto per la cassa.',de:'In der Tasche 🎀 Tippe unten auf den goldenen Button zur Kasse.',fr:'Ajouté au sac 🎀 Touche le bouton doré en bas pour payer.'})[LANG]||'Added to your bag 🎀','y');fz('chat_sacola');px('AddToCart',{content_ids:[String(id)],content_type:'product',value:Number(price),currency:CUR})};
  el.querySelector('.ph').onclick=function(){ev('produto',h)};
  px('ViewContent',{content_ids:[String(v0.id)],content_type:'product',value:Number(v0.price),currency:CUR});return el}
@@ -63,21 +70,23 @@ function cards(handles,tam){if(!handles||!handles.length)return Promise.resolve(
  return Promise.all(handles.map(function(h){return produto(h).then(function(p){return p?card(p,h,tam):null})})).then(function(els){els.forEach(function(e){if(e)wrap.appendChild(e)});if(!wrap.children.length)wrap.remove();scroll()})}
 function abertura(){return fetch(SHOP+'/collections/party-dresses/products.json?limit=12&country='+COUNTRY).then(function(r){return r.json()}).then(function(j){
  var hs=(j.products||[]).filter(function(p){return (p.variants||[]).some(function(v){return v.available})}).slice(0,3).map(function(p){return p.handle});return cards(hs)}).catch(function(){chips(t('c'))})}
-function checkoutUrl(){var q={};BAG.forEach(function(b){q[b.id]=(q[b.id]||0)+1});var p=utm();p.set('attributes[chat_vendedor]',SID.slice(0,8));p.set('attributes[origem]','chat_vendedor');if(CUPOM)p.set('discount','WELCOME10');
+function checkoutUrl(){var q={};BAG.forEach(function(b){q[b.id]=(q[b.id]||0)+1});var p=utm();p.set('attributes[chat_vendedor]',SID.slice(0,8));p.set('attributes[origem]','chat_vendedor');if(OFF)p.set('discount',OFF.code);else if(CUPOM)p.set('discount','WELCOME10');if(ESC)p.set('attributes[landing]','whats');
  return SHOP+'/cart/'+Object.keys(q).map(function(i){return i+':'+q[i]}).join(',')+'?'+p.toString()}
 function bagUp(){var n=BAG.length,tot=BAG.reduce(function(a,b){return a+b.p},0);bagEl.classList.toggle('on',n>0);$('#bagn').textContent=t('bag')+' ('+n+') · '+money(tot);$('#bagt').textContent=t('chk');bagEl.href=n?checkoutUrl():'#'}
 bagEl.onclick=function(){if(!BAG.length)return false;bagEl.href=checkoutUrl();ev('checkout','',BAG.reduce(function(a,b){return a+b.p},0),BAG.length);fz('chat_checkout')};
 
 var primeira=true,AUTO=false;
-function enviar(txt){txt=String(txt||'').trim();if(!txt||busy)return;busy=true;chips([]);msg(txt,'v');if(primeira){primeira=false;fz('chat_digitou')}
+function enviar(txt){txt=String(txt||'').trim();if(!txt||busy)return;ULT=Date.now();busy=true;chips([]);msg(txt,'v');if(primeira){primeira=false;fz('chat_digitou')}
  typing(true);var t0=Date.now();
- post('mensagem',{id:SID,texto:txt,idioma:LANG,pais:CC,utm:utmObj(),bolsa:BAG.length,anuncio:PAD,teste:TESTE}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){
+ post('mensagem',{id:SID,texto:txt,idioma:LANG,pais:CC,utm:utmObj(),bolsa:BAG.length,anuncio:PAD,teste:TESTE,modo:ESC?'escuta':''}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(j){
   var espera=Math.max(0,700-(Date.now()-t0));return new Promise(function(res){setTimeout(function(){res(j)},espera)})}).then(function(j){
-  typing(false);if(TESTE&&j.via)console.log('via',j.via);msg(j.fala,'y');if(j.cupom)CUPOM=true;bagUp();
+  typing(false);ULT=Date.now();if((j.produtos||[]).length)VIU=true;if(TESTE&&j.via)console.log('via',j.via);msg(j.fala,'y');if(j.cupom)CUPOM=true;bagUp();
   var h0=(j.produtos||[])[0],ex=null;if(j.adicionar&&h0){chat.querySelectorAll('.card').forEach(function(c){if(c.dataset.h===h0)ex=c})}
   return (ex?Promise.resolve():cards(j.produtos,j.tamanho)).then(function(){if(j.adicionar&&h0){var cs=chat.querySelectorAll('.card'),u=null;cs.forEach(function(c){if(c.dataset.h===h0)u=c});
    if(u&&(ex?u.tam(j.tamanho)||u.ok:u.ok)&&!BAG.some(function(b){return String(b.id)===u.vid()})){AUTO=true;u.querySelector('button').click();AUTO=false}}chips(j.opcoes);if(j.checkout&&BAG.length)bagEl.animate&&bagEl.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:500,iterations:2})})
  }).catch(function(){typing(false);msg(t('err'),'y')}).then(function(){busy=false;inp.focus({preventScroll:true})})}
+var ULT=Date.now(),PERG=false,VIU=false;
+setInterval(function(){if(!ESC||PERG||busy||BAG.length||!VIU||document.hidden)return;if(Date.now()-ULT<50000)return;PERG=true;ev('produto','pergunta_trava');falar([t('ew')]).then(function(){chips(t('eo'))})},5000);
 form.addEventListener('submit',function(e){e.preventDefault();var x=inp.value;inp.value='';enviar(x)});
 
 function aplicarTextos(){inp.placeholder=t('ph');$('#trust').textContent=t('trust');$('#shop').textContent=t('shop');$('#st').textContent=t('online');$('#shop').href=SHOP+'?'+utm().toString();document.documentElement.lang=LANG}
@@ -86,6 +95,6 @@ function geo(){return new Promise(function(res){var fim=false,tm=setTimeout(func
  fetch('https://get.geojs.io/v1/ip/country.json').then(function(r){return r.json()}).then(function(j){if(fim)return;clearTimeout(tm);fim=true;res(j&&j.country?{cc:j.country}:null)}).catch(function(){if(!fim){fim=true;clearTimeout(tm);res(null)}})})}
 aplicarTextos();
 geo().then(function(g){CC=g&&/^[A-Z]{2}$/.test(g.cc)?g.cc:'';if(CURMAP[CC]){CUR=CURMAP[CC];COUNTRY=CC}pixel();
- setTimeout(function(){var geral=function(){return falar([t('o1'),t('o2')]).then(function(){chips(t('ages').slice(0,4))})};
+ setTimeout(function(){if(ESC){falar([t('e1'),t('e2')]).then(function(){chips(t('ec'))});return}var geral=function(){return falar([t('o1'),t('o2')]).then(function(){chips(t('ages').slice(0,4))})};
   if(PAD){produto(PAD).then(function(pr){if(!pr||!(pr.variants||[]).some(function(v){return v.available!==false}))throw 0;viaAnuncio(pr);return falar([t('a1'),t('a2')]).then(function(){chips(t('ages').slice(0,4).concat([t('outros')]))})}).catch(geral)}else geral()},300);ev('abriu');fz('chat_inicio')});
 })();

@@ -1,31 +1,52 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><base target="_top"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#075e54"><title>Manu · Tulle Luce</title><meta name="robots" content="noindex"><link rel="stylesheet" href="../assets/style.css?v=1000">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Manu · Tulle Luce</title><meta name="robots" content="noindex"><meta name="theme-color" content="#075e54">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Dark site (laboratório, 21/12/2026): conversa no visual de WhatsApp, oferta já no preço, sem falar de frete antes de perguntar quando ela precisa. */
-html,body{margin:0;background:#ece5dd;height:100%}
-body.wa .bar,body.wa header.top,body.wa footer,body.wa .trust,body.wa .revs,body.wa .tr3,body.wa #rvtop{display:none!important}
-body.wa .chatwrap{max-width:560px;margin:0 auto;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none;background:#ece5dd}
-body.wa .chead{background:#075e54;border:0;padding:10px 14px;gap:10px;color:#fff}
-body.wa .chead::before{content:none}
-body.wa .chead .wav{flex:0 0 40px;height:40px;border-radius:50%;background:#fff url(../assets/manu.jpg) center/cover no-repeat;order:0}
-body.wa .chead div{display:flex!important;flex-direction:column;order:1;margin:0!important;text-align:left}
-body.wa .chead b{font:600 16px system-ui,sans-serif;color:#fff}body.wa .chead b em{display:none}
-body.wa .chead span{color:#d9fdd3;font-size:12.5px}
-body.wa #pnum{display:none}body.wa #pbar{display:none}body.wa #back{color:#fff}
-body.wa .chat{background:#ece5dd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='%23d9d0c5' fill-opacity='.45'%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3Ccircle cx='50' cy='40' r='2'/%3E%3Ccircle cx='25' cy='65' r='1.6'/%3E%3C/g%3E%3C/svg%3E");padding:12px 10px}
-body.wa .msg{font:15.5px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;border-radius:8px;padding:8px 11px;box-shadow:0 1px .5px rgba(0,0,0,.13)}
-body.wa .msg.bot{background:#fff;border:0;border-top-left-radius:0;color:#111}
-body.wa .msg.me{background:#d9fdd3;color:#111;border-top-right-radius:0;border-bottom-right-radius:8px}
-body.wa .msg.wide{box-shadow:none}
-body.wa .opts2{background:#f0f2f5;border-top:0}
-body.wa .opts2 button,body.wa .opts2 .chip{background:#fff;color:#075e54;border:1px solid #c8e6c9;border-radius:18px;font-weight:600}
-body.wa .cform{background:#f0f2f5}body.wa .cform input{border-radius:22px;border:0;background:#fff}
-body.wa .cform button{background:#00a884;color:#fff;border-radius:50%}
-body.wa .card .buy,body.wa .bagbox .buy{background:#00a884!important;border-color:#00a884!important}
-.price .was{color:#8a8a8a;font-weight:400;margin-right:4px}.price .now,.bl .now{color:#111}.price .off,.bl .off{background:#e7f8ee;color:#0a7a3f;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:4px}
-.bl em .was{color:#8a8a8a;font-weight:400}
-</style></head><body class="qz wa">
-<div class="bar" data-i="bar"></div>
-<header class="top"><a class="logo" data-shop="/" href="#"></a><a class="shop" data-shop="/collections/party-dresses" href="#" data-i="shopall">Shop all</a></header>
-<div id="rvtop"></div><main class="chatwrap"><div class="chead"><button id="back" type="button" aria-label="Back" style="visibility:hidden">&#8592;</button><span class="wav" aria-hidden="true"></span><div><b>Manu <em>&middot; Tulle Luce</em></b><span id="cstat">online</span></div><span id="pnum"></span></div><div id="pbar"><i></i></div><div class="chat" id="chat"></div><div class="opts2" id="opts"></div><form class="cform" id="cform" autocomplete="off"><input id="cin" type="text" placeholder="Message" aria-label="Message"><button type="submit" aria-label="Send">&#10148;</button></form></main>
-<footer>&copy; Tulle Luce &middot; <a data-shop="/policies/shipping-policy" href="#" data-i="f_ship">Shipping</a> &middot; <a data-shop="/policies/refund-policy" href="#" data-i="f_ret">Returns</a> &middot; <a data-shop="/pages/contact" href="#" data-i="f_con">Contact</a></footer>
-<script>window.TL_MODE="party";window.TL_BASE="../";window.TL_OFFER={pct:20,code:"TL20X8Q"};window.TL_WHEN_FIRST=true;window.TL_PAGE="whats";</script><script src="../assets/i18n.js?v=7"></script><script src="../assets/i18n-chat.js?v=12"></script><script src="../assets/chat.js?v=15"></script></body></html>
+:root{--n:#075e54;--g:#00a884;--bg:#ece5dd;--me:#d9fdd3;--bot:#fff;--tx:#1d2530;--mu:#6b7480}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:'Red Hat Text',system-ui,sans-serif;color:var(--tx);background:#f6f3ee;display:flex;justify-content:center}
+.app{width:100%;max-width:520px;height:100dvh;display:flex;flex-direction:column;background:var(--bg);background-image:radial-gradient(rgba(32,52,73,.05) 1px,transparent 1px);background-size:18px 18px;position:relative}
+.hd{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--n);color:#fff;flex:0 0 auto}
+.av{width:40px;height:40px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}.av img{width:34px}
+.hd b{display:block;font-size:16px;font-weight:600}.hd span{font-size:12.5px;opacity:.85}.hd span.on::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#4cd17a;margin-right:5px;vertical-align:1px}
+.hd a{margin-left:auto;color:#fff;opacity:.8;font-size:13px;text-decoration:none}
+.trust{font-size:12px;text-align:center;color:var(--mu);padding:8px 12px 0}
+.chat{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 10px 8px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+.chat>*{flex-shrink:0}
+.m{max-width:84%;padding:8px 11px 6px;border-radius:10px;font-size:15.5px;line-height:1.38;box-shadow:0 1px .5px rgba(0,0,0,.12);white-space:pre-wrap;word-wrap:break-word}
+.m.y{background:var(--bot);align-self:flex-start;border-top-left-radius:2px}.m.v{background:var(--me);align-self:flex-end;border-top-right-radius:2px}
+.m small{display:block;text-align:right;font-size:10.5px;color:var(--mu);margin-top:2px}
+.typing{align-self:flex-start;background:#fff;border-radius:10px;padding:10px 14px;box-shadow:0 1px .5px rgba(0,0,0,.12)}.typing i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#9aa3ad;animation:b 1.2s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}@keyframes b{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.cards{align-self:flex-start;display:flex;flex-direction:column;gap:6px;max-width:78%;width:260px}
+.card{background:#fff;border-radius:10px;border-top-left-radius:2px;padding:4px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12);scroll-snap-align:start;display:flex;flex-direction:column}
+.card .ph{display:block;aspect-ratio:1/1;background:#f1ede6;border-radius:7px;overflow:hidden}.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.card .in{padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px}.card .in{padding:6px 6px 4px;gap:5px}.card h3{font-family:inherit;font-weight:600;font-size:15px;line-height:1.25;margin:0}
+.card .pr{font-weight:600;font-size:15px}.card .pr s{color:var(--mu);font-weight:400;font-size:13px;margin-left:5px}
+.card select{width:100%;padding:7px;border:1px solid #d9d3c9;border-radius:8px;font:inherit;font-size:14px;background:#fff}
+.card button{background:var(--n);color:#fff;border:0;border-radius:8px;padding:9px;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer}.card button.ok{background:#2e7d4f}
+.card .dl{font-size:12px;color:#4a6b55}.card a.more{display:none}
+.m.ad{padding:5px 5px 4px}.adq{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.05);border-left:3px solid #2e7d4f;border-radius:6px;padding:5px;max-width:250px}.adq img{width:48px;height:48px;object-fit:cover;border-radius:4px;flex:0 0 auto}.adq em{display:block;font-style:normal;font-size:11.5px;color:#2e7d4f;font-weight:600}.adq b{display:block;font-size:13.5px;font-weight:500;line-height:1.2}
+.card a.more{font-size:12.5px;color:var(--mu);text-align:center}
+.qr{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 6px;flex:0 0 auto}.qr button{background:#fff;border:1px solid var(--n);color:var(--n);border-radius:18px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.bag{display:none;margin:0 10px 6px;background:var(--g);color:#1d1d1d;border-radius:12px;padding:10px 14px;align-items:center;gap:10px;text-decoration:none;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.15)}.bag.on{display:flex}.bag span{margin-left:auto}
+.ft{display:flex;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#f0ebe3;flex:0 0 auto}
+.ft input{flex:1;border:0;border-radius:22px;padding:11px 15px;font:inherit;font-size:16px;background:#fff;outline:none}
+.ft button{width:46px;height:46px;border-radius:50%;border:0;background:var(--n);color:#fff;font-size:18px;cursor:pointer;flex:0 0 auto}
+/* Dark site (laboratório 21/12/2026): conversa aberta estilo WhatsApp. Sem frete antes de perguntar o prazo. 20% OFF já no preço. */
+.av{background:#fff url(../assets/manu.jpg) center/cover no-repeat}.av img{display:none}
+.trust,#shop{display:none!important}
+.hd span{color:#d9fdd3}
+.card button{background:#00a884}.bag{background:#00a884;color:#fff}
+.qr button{border-color:#00a884;color:#075e54;font-weight:600}
+.ft button{background:#00a884}
+.card .pr s{margin-left:4px}.card .pr .off{background:#e7f8ee;color:#0a7a3f;font-size:12px;border-radius:6px;padding:1px 6px;margin-left:4px}
+</style></head><body>
+<div class="app">
+ <header class="hd"><div class="av"><img src="https://tulleluce.com/cdn/shop/files/04-SEM-FUNDO_1_36e7dbc2-8976-40cd-add2-70805527c0e0.png?v=1756908471&width=120" alt="Tulle Luce"></div><div><b>Manu · Tulle Luce</b><span id="st" class="on">online</span></div><a id="shop" href="https://tulleluce.com" target="_blank" rel="noopener">Shop ↗</a></header>
+ <div class="trust" id="trust">100,000+ families in 60+ countries · Free standard shipping · Free gift bag</div>
+ <div class="chat" id="chat" aria-live="polite"></div>
+ <a class="bag" id="bag" href="#"><b id="bagn">Bag (0)</b><span id="bagt">Checkout →</span></a>
+ <div class="qr" id="qr"></div>
+ <form class="ft" id="f" autocomplete="off"><input id="in" type="text" maxlength="400" placeholder="Type a message" aria-label="Message"><button type="submit" aria-label="Send">➤</button></form>
+</div>
+<script>window.TL_VEND={modo:"escuta",cupom:{pct:20,code:"TL20X8Q"}};</script>
+<script src="../assets/vendedor.js?v=7"></script>
+</body></html>
