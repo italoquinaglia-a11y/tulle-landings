@@ -78,7 +78,7 @@ ready(function(){
    Desligar: ENABLED=false (continua visivel so com ?tlchat=1). */
 (function(){
 var ENABLED=true;
-var FAB=true; /* 21/12 (Ítalo + Evelyn): botão "Shop with Manu" no site, chat vendedor com IA, separado do presente. FAB=false tira. */
+var FAB=true; /* 21/12 (Ítalo + Evelyn): botão redondo de contato no site (ajuda primeiro, venda só se a pessoa quiser), separado do presente. FAB=false tira. */
 // /* 16/12: pop-up do presente (botao e janela) no canto DIREITO. sem botao da Manu no site; a Manu aparece dentro do pop-up do presente (logo + oferta no fim). FAB=true volta o botao. */
 var HOST='https://chat.tulleluce.com';
 var KIDS=/(^|\.)clickidstore\.com$/.test(location.hostname); /* 16/12: mesma logica na Click Kids, com o chat da Kids */
@@ -108,7 +108,8 @@ function urlZap(){return'https://wa.me/'+CN.zap+'?text='+encodeURIComponent(txt(
 function urlSms(){return'sms:+'+CN.sms+(/iPhone|iPad|Mac/i.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(txt())}
 var IZ='<svg viewBox="0 0 24 24" width="24" height="24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.900-.2-.3A8.2 8.2 0 1 1 12 20.200Zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.2-.4.700-1.300.1-.2 0-.3 0-.4l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.900 2.900 0 0 0-.9 2.200 5 5 0 0 0 1.100 2.700 11.500 11.500 0 0 0 4.400 3.900c1.600.7 2.300.7 3.100.6.500-.1 1.500-.6 1.700-1.200s.2-1.100.1-1.200-.3-.2-.5-.3Z"/></svg>';
 var LG=((document.documentElement.lang||'en').slice(0,2)).toLowerCase();
-var TX={en:['Shop with Manu',"<b>Hi, I'm Manu!</b> I'm here to help you find the perfect dress and size."],es:['Compra con Manu','<b>¡Hola, soy Manu!</b> Estoy aquí para ayudarte con el vestido y la talla.'],it:['Acquista con Manu','<b>Ciao, sono Manu!</b> Ti aiuto a trovare il vestito e la taglia giusta.'],de:['Shoppen mit Manu','<b>Hallo, ich bin Manu!</b> Ich helfe dir, das passende Kleid und die Größe zu finden.'],fr:['Acheter avec Manu','<b>Bonjour, je suis Manu !</b> Je t’aide à trouver la robe et la taille parfaites.']};
+var TX={en:['Contact us','Need help?','Sizes, delivery or your order: chat with us.'],es:['Contáctanos','¿Necesitas ayuda?','Tallas, envío o tu pedido: escríbenos.'],it:['Contattaci','Serve aiuto?','Taglie, spedizione o il tuo ordine: scrivici.'],de:['Kontakt','Brauchst du Hilfe?','Größe, Versand oder deine Bestellung: schreib uns.'],fr:['Contacte-nous','Besoin d’aide ?','Taille, livraison ou commande : écris-nous.']};
+var IC='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.500a8.400 8.400 0 0 1-8.500 8.3 8.7 8.700 0 0 1-3.800-.9L3.500 20.500l1.500-4.800a8.100 8.100 0 0 1-1-4.200A8.400 8.400 0 0 1 12.500 3.200 8.400 8.400 0 0 1 21 11.500Z"/><path d="M8.700 11.600h.01M12.500 11.600h.01M16.300 11.600h.01" stroke-width="2.400"/></svg>';
 if(!TX[LG])LG='en';
 var PARTY=/^\/collections\/party-dresses(\/|$)/.test(location.pathname);
 var MODE=PARTY?'party':'general';
@@ -133,6 +134,14 @@ var css='.tlh,.tlh *{box-sizing:border-box}'
 +'html.tlh-open .tl-gift__fab,html.tlh-open .tl-gift__modal,html.tlh-open .tl-es{display:none!important}'
 +'@media (max-width:640px){html.tlh-open,html.tlh-open body{overflow:hidden!important}}'
 +'.tlh__menu{position:fixed;right:16px;bottom:78px;z-index:2147481000;display:none;flex-direction:column;gap:8px;width:230px;padding:10px;background:#fff;border:1px solid #E8DCC5;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.22)}.tlh__menu.on{display:flex}.tlh__menu button,.tlh__menu a{display:flex;align-items:center;justify-content:center;height:46px;border:0;border-radius:12px;background:#203449;color:#fff;font:600 15px/1 "Red Hat Text","DM Sans",system-ui,sans-serif;text-decoration:none;cursor:pointer}.tlh__menu a.z,.tlh__fab.z{background:#128C4B}.tlh__menu a.s{background:#fff;color:#203449;border:1.5px solid #203449}.tlh__fab.z{padding-left:14px}'
+/* 21/12: formato redondo + balão com nome, "online" e pontinha (referência do Ítalo). A Click Kids segue no formato antigo. */
++'.tlh__fab.r{width:60px;height:60px;padding:0;justify-content:center;border-radius:50%}.tlh__fab.r svg{display:block}.tlh__fab.r.z svg{width:34px;height:34px}'
++'.tlh__tip.r{bottom:92px;width:290px;max-width:calc(100vw - 32px);border:0;border-radius:16px;padding:14px 40px 15px 16px;font-size:15px;line-height:1.4;color:#2b2f36;box-shadow:0 8px 30px rgba(0,0,0,.18)}'
++'.tlh__tip.r::after{content:"";position:absolute;right:21px;bottom:-8px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}'
++'.tlh__tip.r .h{display:flex;align-items:center;gap:7px;margin-bottom:4px;font-size:15px}.tlh__tip.r .h b{font-weight:700;color:#203449}.tlh__tip.r .h i{width:9px;height:9px;border-radius:50%;background:#2fb344}.tlh__tip.r .h em{font-style:normal;font-size:12px;letter-spacing:.03em;color:#5f6670}'
++'.tlh__tip.r .q{display:block;font-weight:600}.tlh__tip.r .tlh__tipx{top:6px;right:6px;width:32px;height:32px;font-size:22px;color:#5f6670}'
++'.tlh__menu{bottom:88px}'
++'@media (max-width:640px){.tlh__fab.r{width:56px;height:56px}.tlh__tip.r{bottom:82px;width:270px;font-size:14.5px}.tlh__tip.r::after{right:19px}.tlh__menu{right:12px;bottom:80px}}'
 +'@media (prefers-reduced-motion:reduce){.tlh__fab,.tlh__tip{transition:none}}';
 
 /* 16/12: passos do pop-up contados na Central (uma vez por sessao, sem dado pessoal). Tulle apenas. */
@@ -168,11 +177,11 @@ function build(){
  if((giftOn||(!FAB&&!KIDS))&&!preview)css+='.tlh__fab,.tlh__tip{display:none!important}';
  var st=el('style',null,css);document.head.appendChild(st);
  var root=el('div','tlh');
- var fab=el('button','tlh__fab','<span class="tlh__av"><img src="'+(KIDS?'https://clickidstore.com/cdn/shop/files/Click-kids-sem-fundo-02_2.png':HOST+'/assets/manu.jpg')+'" alt="" width="40" height="40"'+(KIDS?' style="object-fit:contain;padding:3px"':'')+'><i class="tlh__dot"></i></span>'+(KIDS?'<span class="tlh__lbl1">Need help choosing?</span><span class="tlh__lbl2">Help?</span>':'<span>'+TX[LG][0]+'</span>'));
+ var fab=KIDS?el('button','tlh__fab','<span class="tlh__av"><img src="https://clickidstore.com/cdn/shop/files/Click-kids-sem-fundo-02_2.png" alt="" width="40" height="40" style="object-fit:contain;padding:3px"><i class="tlh__dot"></i></span><span class="tlh__lbl1">Need help choosing?</span><span class="tlh__lbl2">Help?</span>'):el('button','tlh__fab r',IC);
  fab.type='button';fab.setAttribute('aria-haspopup','dialog');fab.setAttribute('aria-label',KIDS?'Need help choosing? Chat with us':TX[LG][0]);
- var tip=el('div','tlh__tip',(KIDS?'<b>Can\'t find it?</b> Ask our assistant, we\'ll help you find the right one.':TX[LG][1])+'<button type="button" class="tlh__tipx" aria-label="Close">&times;</button>');
+ var tip=el('div',KIDS?'tlh__tip':'tlh__tip r',(KIDS?'<b>Can\'t find it?</b> Ask our assistant, we\'ll help you find the right one.':'<span class="h"><b>TulleLuce</b><i></i><em>ONLINE</em></span><span class="q">'+TX[LG][1]+'</span>'+TX[LG][2])+'<button type="button" class="tlh__tipx" aria-label="Close">&times;</button>');
  tip.setAttribute('role','status');
- var box=el('div','tlh__box');box.setAttribute('role','dialog');box.setAttribute('aria-label','Chat with Manu\'s assistant');
+ var box=el('div','tlh__box');box.setAttribute('role','dialog');box.setAttribute('aria-label',KIDS?'Chat with us':TX[LG][0]);
  var x=el('button','tlh__x','&times;');x.type='button';x.setAttribute('aria-label','Close chat');
  if(!KIDS){x.style.color='#fff';x.style.top='10px'}
  box.appendChild(x);root.appendChild(fab);root.appendChild(tip);root.appendChild(box);document.body.appendChild(root);
@@ -180,11 +189,11 @@ function build(){
  if(!KIDS)ouvir(function(){return frame});
  try{tipDone=sessionStorage.getItem('tl_help_tip')==='1'}catch(e){}
  function hideTip(){tip.classList.remove('on');tipDone=true;try{sessionStorage.setItem('tl_help_tip','1')}catch(e){}setTimeout(function(){tip.style.display='none'},400)}
- function open(){if(!frame){frame=document.createElement('iframe');frame.src=KIDS?src():srcVend();frame.title='Chat with Manu\'s assistant';frame.setAttribute('allow','');box.appendChild(frame)}
+ function open(){if(!frame){frame=document.createElement('iframe');frame.src=KIDS?src():srcVend();frame.title=KIDS?'Chat with us':TX[LG][0];frame.setAttribute('allow','');box.appendChild(frame)}
   box.classList.add('on');document.documentElement.classList.add('tlh-open');pbar(0);fab.style.display='none';hideTip();ev('HelpChatOpen',{mode:MODE,path:location.pathname});x.focus()}
  function close(){box.classList.remove('on');document.documentElement.classList.remove('tlh-open');pbar(1);fab.style.display='';ev('HelpChatClose',{mode:MODE});if(MEXEU){location.reload();return} /* sacola do site atualizada */ fab.focus()}
  var menu=null;
- if(REG==='eu'&&CN.zap){fab.classList.add('z');fab.innerHTML=IZ+'<span>'+TC[LG][0]+'</span>';fab.setAttribute('aria-label',TC[LG][0])}
+ if(REG==='eu'&&CN.zap){fab.classList.add('z');fab.innerHTML=IZ;fab.setAttribute('aria-label',TC[LG][0])}
  if(REG==='na'&&(CN.zap||CN.sms)){menu=el('div','tlh__menu');var m1=el('button',null,TC[LG][1]);m1.type='button';m1.addEventListener('click',function(){menu.classList.remove('on');open()});menu.appendChild(m1);
   if(CN.sms){var m2=el('a','s',TC[LG][2]);m2.href=urlSms();m2.addEventListener('click',function(){ev('HelpSMS',{path:location.pathname})});menu.appendChild(m2)}
   if(CN.zap){var m3=el('a','z',TC[LG][3]);m3.href=urlZap();m3.target='_blank';m3.rel='noopener';m3.addEventListener('click',function(){ev('HelpWhatsApp',{path:location.pathname})});menu.appendChild(m3)}
@@ -195,7 +204,7 @@ function build(){
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('on'))close()});
  setTimeout(function(){fab.classList.add('on');ev('HelpChatShow',{mode:MODE})},1200);
  if(tipDone){tip.style.display='none'}
- else{var t=setTimeout(showTip,PARTY?10000:14000);function showTip(){if(tipShown||tipDone||box.classList.contains('on'))return;tipShown=true;tip.classList.add('on');setTimeout(function(){if(tip.classList.contains('on'))hideTip()},12000)}}
+ else{var t=setTimeout(showTip,KIDS?(PARTY?10000:14000):6000);function showTip(){if(tipShown||tipDone||box.classList.contains('on'))return;tipShown=true;tip.classList.add('on');setTimeout(function(){if(tip.classList.contains('on'))hideTip()},12000)}}
  /* ---- pop-up do presente: logo da marca + oferta da Manu no fim ---- */
  var LOGO_FALLBACK='https://www.tulleluce.com/cdn/shop/files/04-SEM-FUNDO_1_c30521e8-e215-446e-93d8-09add032d117.png?v=1756908152&width=300';
  function logoSrc(){try{var l=document.querySelector('header img');if(l&&(l.currentSrc||l.src))return l.currentSrc||l.src}catch(e){}return LOGO_FALLBACK}
