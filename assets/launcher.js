@@ -103,13 +103,13 @@ var EU='AD AL AT BA BE BG CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LI LT 
 var PC=qs.get('tlcanais');if(PC==='eu'||PC==='na')CANAIS={eu:{zap:'15555550100'},na:{zap:'15555550100',sms:'15555550100'}};
 var REG=PC==='eu'||PC==='na'?PC:(function(){var c='';try{c=Shopify.country||''}catch(e){}return EU.indexOf(c)>-1?'eu':(c==='US'||c==='CA'?'na':'')})();
 var CN=KIDS?{}:(CANAIS[REG]||{});
-var TC={en:['Chat on WhatsApp','Chat here now','Text us (SMS)','WhatsApp','Hi Manu! I need help with'],es:['Escríbenos por WhatsApp','Chatear aquí','Enviar SMS','WhatsApp','¡Hola Manu! Necesito ayuda con'],it:['Scrivici su WhatsApp','Chatta qui','Invia un SMS','WhatsApp','Ciao Manu! Mi serve aiuto con'],de:['Per WhatsApp schreiben','Hier chatten','SMS senden','WhatsApp','Hallo Manu! Ich brauche Hilfe bei'],fr:['Écris-nous sur WhatsApp','Discuter ici','Envoyer un SMS','WhatsApp','Bonjour Manu ! J’ai besoin d’aide pour']};
+var TC={en:['Chat on WhatsApp','Chat here now','Text us (SMS)','WhatsApp','Hi Manu! I need help with'],es:['Escríbenos por WhatsApp','Chatear aquí','Enviar SMS','WhatsApp','¡Hola Manu! Necesito ayuda con'],it:['Scrivici su WhatsApp','Chatta qui','Invia un SMS','WhatsApp','Ciao Manu! Mi serve aiuto con'],de:['Per WhatsApp schreiben','Hier chatten','SMS senden','WhatsApp','Hallo Manu! Ich brauche Hilfe bei'],fr:['Écris-nous sur WhatsApp','Discuter ici','Envoyer un SMS','WhatsApp','Bonjour Manu ! J’ai besoin d’aide pour'],ar:['راسلينا على واتساب','الدردشة هنا','إرسال رسالة نصية','WhatsApp','مرحبًا مانو! أحتاج مساعدة بخصوص']};
 function txt(){var h=document.querySelector('.product__title h1,.product__title,h1'),n=/\/products\//.test(location.pathname)&&h?h.textContent.trim().split('\n')[0].slice(0,80):'TulleLuce';return TC[LG][4]+': '+n}
 function urlZap(){return'https://wa.me/'+CN.zap+'?text='+encodeURIComponent(txt())}
 function urlSms(){return'sms:+'+CN.sms+(/iPhone|iPad|Mac/i.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(txt())}
 var IZ='<svg viewBox="0 0 24 24" width="24" height="24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.900-.2-.3A8.2 8.2 0 1 1 12 20.200Zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.2-.4.700-1.300.1-.2 0-.3 0-.4l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.900 2.900 0 0 0-.9 2.200 5 5 0 0 0 1.100 2.700 11.500 11.500 0 0 0 4.400 3.900c1.600.7 2.300.7 3.100.6.500-.1 1.500-.6 1.700-1.200s.2-1.100.1-1.200-.3-.2-.5-.3Z"/></svg>';
 var LG=((document.documentElement.lang||'en').slice(0,2)).toLowerCase();
-var TX={en:['Contact us','Need help?','Sizes, delivery or your order: chat with us.'],es:['Contáctanos','¿Necesitas ayuda?','Tallas, envío o tu pedido: escríbenos.'],it:['Contattaci','Serve aiuto?','Taglie, spedizione o il tuo ordine: scrivici.'],de:['Kontakt','Brauchst du Hilfe?','Größe, Versand oder deine Bestellung: schreib uns.'],fr:['Contacte-nous','Besoin d’aide ?','Taille, livraison ou commande : écris-nous.']};
+var TX={en:['Contact us','Need help?','Sizes, delivery or your order: chat with us.'],es:['Contáctanos','¿Necesitas ayuda?','Tallas, envío o tu pedido: escríbenos.'],it:['Contattaci','Serve aiuto?','Taglie, spedizione o il tuo ordine: scrivici.'],de:['Kontakt','Brauchst du Hilfe?','Größe, Versand oder deine Bestellung: schreib uns.'],fr:['Contacte-nous','Besoin d’aide ?','Taille, livraison ou commande : écris-nous.'],ar:['تواصلي معنا','هل تحتاجين مساعدة؟','المقاسات أو التوصيل أو طلبك: راسلينا.']};
 var IC='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.500a8.400 8.400 0 0 1-8.500 8.3 8.7 8.700 0 0 1-3.800-.9L3.500 20.500l1.500-4.800a8.100 8.100 0 0 1-1-4.200A8.400 8.400 0 0 1 12.500 3.200 8.400 8.400 0 0 1 21 11.500Z"/><path d="M8.700 11.600h.01M12.500 11.600h.01M16.300 11.600h.01" stroke-width="2.400"/></svg>';
 if(!TX[LG])LG='en';
 var PARTY=/^\/collections\/party-dresses(\/|$)/.test(location.pathname);
@@ -159,7 +159,10 @@ function src(){var q=new URLSearchParams(),k=['utm_source','utm_medium','utm_cam
  q.set('from',location.pathname.slice(0,80));return HOST+'/chat/'+(KIDS?'kids':MODE)+'/?'+q.toString()}
 
 /* Chat vendedor com IA (chat.tulleluce.com/vendedor/) dentro da loja */
-function srcVend(){var q=new URLSearchParams({embed:'1',lang:LG,origem:location.origin,utm_source:'site',utm_medium:'widget',utm_campaign:'chat_manu_site'});
+/* Idioma do chat: o da loja, se a pessoa está em es/it/de/ar; com a loja em inglês, o do aparelho dela. Depois segue o que ela escrever. */
+function lgChat(){var ok=['en','es','it','de','fr','pt','nl','ar'],d=((document.documentElement.lang||'en').slice(0,2)).toLowerCase(),n=((navigator.language||'en').slice(0,2)).toLowerCase();
+ return d!=='en'&&ok.indexOf(d)>-1?d:(ok.indexOf(n)>-1?n:'en')}
+function srcVend(){var q=new URLSearchParams({embed:'1',lang:lgChat(),origem:location.origin,utm_source:'site',utm_medium:'widget',utm_campaign:'chat_manu_site'});
  var m=location.pathname.match(/\/products\/([a-z0-9][a-z0-9-]*)/);if(m)q.set('p',m[1]);
  try{if(Shopify.country)q.set('cc',Shopify.country);if(Shopify.currency&&Shopify.currency.active)q.set('cur',Shopify.currency.active)}catch(e){}
  if(preview&&qs.get('teste')==='1')q.set('teste','1');
