@@ -6,6 +6,7 @@
    Desligar: BUYFIX=false. */
 (function(){
 var BUYFIX=true;
+var ADDFIX=false; /* 21/12: loja fica igual a novembro; o "Adding..." segue desligado. true religa. */
 try{
  if(!BUYFIX)return;
  if(!/(^|\.)tulleluce\.com$/.test(location.hostname))return;
@@ -46,6 +47,7 @@ ready(function(){
  addEventListener('scroll',q,{passive:true});addEventListener('resize',q);
  setInterval(q,500);q();
  /* ---- C ---- */
+ if(!ADDFIX)return;
  var busy=null;
  function release(){if(!busy)return;var b=busy;busy=null;try{b.btn.classList.remove('tl-adding');b.btn.removeAttribute('aria-busy');if(b.span&&b.span.textContent===ADDING)b.span.textContent=b.txt;clearInterval(b.iv);clearTimeout(b.to)}catch(e){}}
  window.addEventListener('click',function(e){try{
@@ -76,7 +78,8 @@ ready(function(){
    Desligar: ENABLED=false (continua visivel so com ?tlchat=1). */
 (function(){
 var ENABLED=true;
-var FAB=false; /* 16/12: pop-up do presente (botao e janela) no canto DIREITO. sem botao da Manu no site; a Manu aparece dentro do pop-up do presente (logo + oferta no fim). FAB=true volta o botao. */
+var FAB=true; /* 21/12 (Ítalo + Evelyn): botão "Shop with Manu" no site, chat vendedor com IA, separado do presente. FAB=false tira. */
+// /* 16/12: pop-up do presente (botao e janela) no canto DIREITO. sem botao da Manu no site; a Manu aparece dentro do pop-up do presente (logo + oferta no fim). FAB=true volta o botao. */
 var HOST='https://chat.tulleluce.com';
 var KIDS=/(^|\.)clickidstore\.com$/.test(location.hostname); /* 16/12: mesma logica na Click Kids, com o chat da Kids */
 try{
@@ -88,10 +91,13 @@ try{
  var preview=false;try{preview=sessionStorage.getItem('tl_help_preview')==='1'}catch(e){}
  if(!ENABLED&&!preview)return;
  var p=location.pathname;
- if(/^\/(cart|checkouts?|account|password|challenge)(\/|$)/.test(p)||/\/(orders|checkouts)\//.test(p))return;
+ if(/^(\/[a-z]{2}(-[a-z]{2})?)?\/(cart|checkouts?|account|password|challenge)(\/|$)/i.test(p)||/\/(orders|checkouts)\//.test(p))return;
  if(window.__tlHelp)return;window.__tlHelp=1;
 }catch(e){return}
 
+var LG=((document.documentElement.lang||'en').slice(0,2)).toLowerCase();
+var TX={en:['Shop with Manu',"<b>Hi, I'm Manu!</b> I'm here to help you find the perfect dress and size."],es:['Compra con Manu','<b>¡Hola, soy Manu!</b> Estoy aquí para ayudarte con el vestido y la talla.'],it:['Acquista con Manu','<b>Ciao, sono Manu!</b> Ti aiuto a trovare il vestito e la taglia giusta.'],de:['Shoppen mit Manu','<b>Hallo, ich bin Manu!</b> Ich helfe dir, das passende Kleid und die Größe zu finden.'],fr:['Acheter avec Manu','<b>Bonjour, je suis Manu !</b> Je t’aide à trouver la robe et la taille parfaites.']};
+if(!TX[LG])LG='en';
 var PARTY=/^\/collections\/party-dresses(\/|$)/.test(location.pathname);
 var MODE=PARTY?'party':'general';
 
@@ -129,24 +135,41 @@ function src(){var q=new URLSearchParams(),k=['utm_source','utm_medium','utm_cam
  if(!has){q.set('utm_source','site');q.set('utm_medium','widget');q.set('utm_campaign','help_chat');q.set('utm_content','help_'+MODE)}
  q.set('from',location.pathname.slice(0,80));return HOST+'/chat/'+(KIDS?'kids':MODE)+'/?'+q.toString()}
 
+/* Chat vendedor com IA (chat.tulleluce.com/vendedor/) dentro da loja */
+function srcVend(){var q=new URLSearchParams({embed:'1',lang:LG,origem:location.origin,utm_source:'site',utm_medium:'widget',utm_campaign:'chat_manu_site'});
+ var m=location.pathname.match(/\/products\/([a-z0-9][a-z0-9-]*)/);if(m)q.set('p',m[1]);
+ try{if(Shopify.country)q.set('cc',Shopify.country);if(Shopify.currency&&Shopify.currency.active)q.set('cur',Shopify.currency.active)}catch(e){}
+ if(preview&&qs.get('teste')==='1')q.set('teste','1');
+ return HOST+'/vendedor/?'+q.toString()}
+var RAIZ=(window.Shopify&&Shopify.routes&&Shopify.routes.root)||'/';
+function pj(u,b){return fetch(RAIZ+u,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
+var MEXEU=false;
+function ouvir(frame){addEventListener('message',function(e){if(e.origin!==HOST||!frame()||e.source!==frame().contentWindow||!e.data)return;var d=e.data;
+ function resp(ok){try{e.source.postMessage({tlm:'resposta',rid:d.rid,ok:ok},HOST)}catch(x){}}
+ if(d.tlm==='add'&&/^\d{5,20}$/.test(d.id)){pj('cart/add.js',{items:[{id:Number(d.id),quantity:1}]}).then(function(){MEXEU=true;resp(true);
+   return pj('cart/update.js',{attributes:{chat_vendedor:String(d.sid||'').slice(0,8),chat_origem:'site'}})}).catch(function(){resp(false)})}
+ if(d.tlm==='checkout'){resp(true);location.href=RAIZ+'checkout'}})}
+
 function build(){
  var giftOn=(function(){var g=document.querySelector('.tl-gift');return !!(g&&!g.hidden)})();
- if(!FAB&&!preview&&!(KIDS&&!giftOn))css+='.tlh__fab,.tlh__tip{display:none!important}';
+ if((giftOn||(!FAB&&!KIDS))&&!preview)css+='.tlh__fab,.tlh__tip{display:none!important}';
  var st=el('style',null,css);document.head.appendChild(st);
  var root=el('div','tlh');
- var fab=el('button','tlh__fab','<span class="tlh__av"><img src="'+(KIDS?'https://clickidstore.com/cdn/shop/files/Click-kids-sem-fundo-02_2.png':HOST+'/assets/manu.jpg')+'" alt="" width="40" height="40"'+(KIDS?' style="object-fit:contain;padding:3px"':'')+'><i class="tlh__dot"></i></span><span class="tlh__lbl1">Need help choosing?</span><span class="tlh__lbl2">Help?</span>');
- fab.type='button';fab.setAttribute('aria-haspopup','dialog');fab.setAttribute('aria-label','Need help choosing? Chat with Manu\'s assistant');
- var tip=el('div','tlh__tip',(KIDS?'<b>Can\'t find it?</b> Ask our assistant, we\'ll help you find the right one.':'<b>Can\'t find it?</b> Ask Manu\'s assistant, we\'ll help you find the right one.')+'<button type="button" class="tlh__tipx" aria-label="Close">&times;</button>');
+ var fab=el('button','tlh__fab','<span class="tlh__av"><img src="'+(KIDS?'https://clickidstore.com/cdn/shop/files/Click-kids-sem-fundo-02_2.png':HOST+'/assets/manu.jpg')+'" alt="" width="40" height="40"'+(KIDS?' style="object-fit:contain;padding:3px"':'')+'><i class="tlh__dot"></i></span>'+(KIDS?'<span class="tlh__lbl1">Need help choosing?</span><span class="tlh__lbl2">Help?</span>':'<span>'+TX[LG][0]+'</span>'));
+ fab.type='button';fab.setAttribute('aria-haspopup','dialog');fab.setAttribute('aria-label',KIDS?'Need help choosing? Chat with us':TX[LG][0]);
+ var tip=el('div','tlh__tip',(KIDS?'<b>Can\'t find it?</b> Ask our assistant, we\'ll help you find the right one.':TX[LG][1])+'<button type="button" class="tlh__tipx" aria-label="Close">&times;</button>');
  tip.setAttribute('role','status');
  var box=el('div','tlh__box');box.setAttribute('role','dialog');box.setAttribute('aria-label','Chat with Manu\'s assistant');
  var x=el('button','tlh__x','&times;');x.type='button';x.setAttribute('aria-label','Close chat');
+ if(!KIDS){x.style.color='#fff';x.style.top='10px'}
  box.appendChild(x);root.appendChild(fab);root.appendChild(tip);root.appendChild(box);document.body.appendChild(root);
  var frame=null,tipShown=false,tipDone=false;
+ if(!KIDS)ouvir(function(){return frame});
  try{tipDone=sessionStorage.getItem('tl_help_tip')==='1'}catch(e){}
  function hideTip(){tip.classList.remove('on');tipDone=true;try{sessionStorage.setItem('tl_help_tip','1')}catch(e){}setTimeout(function(){tip.style.display='none'},400)}
- function open(){if(!frame){frame=document.createElement('iframe');frame.src=src();frame.title='Chat with Manu\'s assistant';frame.setAttribute('allow','');box.appendChild(frame)}
+ function open(){if(!frame){frame=document.createElement('iframe');frame.src=KIDS?src():srcVend();frame.title='Chat with Manu\'s assistant';frame.setAttribute('allow','');box.appendChild(frame)}
   box.classList.add('on');document.documentElement.classList.add('tlh-open');pbar(0);fab.style.display='none';hideTip();ev('HelpChatOpen',{mode:MODE,path:location.pathname});x.focus()}
- function close(){box.classList.remove('on');document.documentElement.classList.remove('tlh-open');pbar(1);fab.style.display='';ev('HelpChatClose',{mode:MODE});fab.focus()}
+ function close(){box.classList.remove('on');document.documentElement.classList.remove('tlh-open');pbar(1);fab.style.display='';ev('HelpChatClose',{mode:MODE});if(MEXEU){location.reload();return} /* sacola do site atualizada */ fab.focus()}
  fab.addEventListener('click',open);tip.addEventListener('click',function(e){if(e.target.classList.contains('tlh__tipx')){hideTip();return}open()});
  x.addEventListener('click',close);
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('on'))close()});
